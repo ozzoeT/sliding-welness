@@ -31,71 +31,88 @@ export function RicettaViva({ ricetta: r, chiudi }: { ricetta: Ricetta; chiudi: 
         </p>
       </div>
 
-      <section aria-labelledby={`ing-${r.id}`}>
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <h3 id={`ing-${r.id}`}>Ingredienti</h3>
-          <div className="dosi" role="group" aria-label="Dosi">
-            <button aria-label={`Togli una ${r.dose[0]}`} disabled={n <= 1} onClick={() => fai({ tipo: 'dosi', ricetta: r.id, n: n - 1 })}>
-              −
+      <div className="duo">
+        <div className="colonna">
+          <section aria-labelledby={`ing-${r.id}`}>
+            <div className="row" style={{ justifyContent: 'space-between' }}>
+              <h3 id={`ing-${r.id}`}>Ingredienti</h3>
+              <div className="dosi" role="group" aria-label="Dosi">
+                <button
+                  aria-label={`Togli una ${r.dose[0]}`}
+                  disabled={n <= 1}
+                  onClick={() => fai({ tipo: 'dosi', ricetta: r.id, n: n - 1 })}
+                >
+                  −
+                </button>
+                <output aria-live="polite">{dose(r, n)}</output>
+                <button
+                  aria-label={`Aggiungi una ${r.dose[0]}`}
+                  disabled={n >= 8}
+                  onClick={() => fai({ tipo: 'dosi', ricetta: r.id, n: n + 1 })}
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <ul className="ingredienti">
+              {r.ingredienti.map((i) => (
+                <li key={i.nome}>
+                  <span>{i.nome}</span>
+                  <b>{quantita(i, n, r.base)}</b>
+                </li>
+              ))}
+            </ul>
+            {r.nota && (
+              <p className="sm" style={{ marginTop: 8 }}>
+                {r.nota}
+              </p>
+            )}
+            <button
+              className={inSpesa ? 'alt' : 'go'}
+              style={{ marginTop: 12, width: '100%' }}
+              onClick={() => fai({ tipo: 'spesa', ricetta: r.id })}
+            >
+              {inSpesa ? 'Nella spesa. Togli' : `Aggiungi alla spesa per ${dose(r, n)}`}
             </button>
-            <output aria-live="polite">{dose(r, n)}</output>
-            <button aria-label={`Aggiungi una ${r.dose[0]}`} disabled={n >= 8} onClick={() => fai({ tipo: 'dosi', ricetta: r.id, n: n + 1 })}>
-              +
-            </button>
+          </section>
+        </div>
+        <div className="colonna">
+          <PassoPasso passi={r.passi} />
+
+          <div className="note">
+            <p className="sm">Sliding Prompt · {r.prompt.titolo}</p>
+            <p style={{ fontSize: 18, margin: '6px 0 12px' }}>{r.prompt.domanda}</p>
+            <label htmlFor={`journal-${r.id}`} style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>
+              Il tuo Sliding Journal
+            </label>
+            <textarea
+              id={`journal-${r.id}`}
+              value={s.journal[r.id] ?? ''}
+              placeholder="Nessuna risposta giusta o sbagliata"
+              onChange={(e) => fai({ tipo: 'journal', ricetta: r.id, testo: e.target.value })}
+            />
+            <p className="sm" style={{ marginTop: 6 }}>
+              Resta su questo dispositivo. Daniela non lo vede.
+            </p>
+          </div>
+
+          <div className="sm">
+            <p>
+              <b>Valori nutrizionali.</b> Non li indichiamo: servono quantità complete e fonti verificate.
+            </p>
+            {r.allergeni && (
+              <p style={{ marginTop: 6 }}>
+                <b>Allergeni.</b> {r.allergeni}
+              </p>
+            )}
+            <p style={{ marginTop: 6 }}>Controlla sempre le etichette.</p>
+            <p style={{ marginTop: 10 }}>
+              <a href={r.url} target="_blank" rel="noopener noreferrer">
+                Ricetta completa su The Wellness Table
+              </a>
+            </p>
           </div>
         </div>
-        <ul className="ingredienti">
-          {r.ingredienti.map((i) => (
-            <li key={i.nome}>
-              <span>{i.nome}</span>
-              <b>{quantita(i, n, r.base)}</b>
-            </li>
-          ))}
-        </ul>
-        {r.nota && (
-          <p className="sm" style={{ marginTop: 8 }}>
-            {r.nota}
-          </p>
-        )}
-        <button className={inSpesa ? 'alt' : 'go'} style={{ marginTop: 12, width: '100%' }} onClick={() => fai({ tipo: 'spesa', ricetta: r.id })}>
-          {inSpesa ? 'Nella spesa. Togli' : `Aggiungi alla spesa per ${dose(r, n)}`}
-        </button>
-      </section>
-
-      <PassoPasso passi={r.passi} />
-
-      <div className="note">
-        <p className="sm">Sliding Prompt · {r.prompt.titolo}</p>
-        <p style={{ fontSize: 18, margin: '6px 0 12px' }}>{r.prompt.domanda}</p>
-        <label htmlFor={`journal-${r.id}`} style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>
-          Il tuo Sliding Journal
-        </label>
-        <textarea
-          id={`journal-${r.id}`}
-          value={s.journal[r.id] ?? ''}
-          placeholder="Nessuna risposta giusta o sbagliata"
-          onChange={(e) => fai({ tipo: 'journal', ricetta: r.id, testo: e.target.value })}
-        />
-        <p className="sm" style={{ marginTop: 6 }}>
-          Resta su questo telefono. Daniela non lo vede.
-        </p>
-      </div>
-
-      <div className="sm">
-        <p>
-          <b>Valori nutrizionali.</b> Non li indichiamo: servono quantità complete e fonti verificate.
-        </p>
-        {r.allergeni && (
-          <p style={{ marginTop: 6 }}>
-            <b>Allergeni.</b> {r.allergeni}
-          </p>
-        )}
-        <p style={{ marginTop: 6 }}>Controlla sempre le etichette.</p>
-        <p style={{ marginTop: 10 }}>
-          <a href={r.url} target="_blank" rel="noopener noreferrer">
-            Ricetta completa su The Wellness Table
-          </a>
-        </p>
       </div>
     </>
   )

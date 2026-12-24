@@ -169,19 +169,42 @@ textarea {
 }
 .passo-guida {
   flex: none;
-  max-height: 50%;
-  overflow-y: auto;
   background: var(--tint);
   border-top: 2px solid var(--accent);
-  padding: 14px 20px;
+  padding: 6px 8px 10px 20px;
   display: grid;
-  gap: 6px;
+  grid-template-columns: 1fr 44px;
+  align-items: center;
 }
 .passo-guida h3 {
-  font-size: 21px;
+  font-size: 19px;
+}
+.passo-guida .chiudi {
+  font-size: 24px;
+  padding: 0;
+}
+.passo-guida p {
+  font-size: 15px;
+  line-height: 1.35;
+  padding-right: 12px;
+  grid-column: 1 / -1;
 }
 .passo-guida .row {
-  margin-top: 6px;
+  margin-top: 8px;
+  padding-right: 12px;
+  grid-column: 1 / -1;
+}
+.passo-guida .row .sm {
+  margin-right: auto;
+}
+@media (max-width: 999px) {
+  .studio .testa {
+    padding: 16px 20px;
+    gap: 8px;
+  }
+  .studio .numeri b {
+    font-size: 28px;
+  }
 }
 .come-funziona {
   margin: 0;

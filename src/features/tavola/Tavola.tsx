@@ -43,34 +43,40 @@ export function Tavola() {
         </h2>
         <p className="sm">Ricette di Daniela da The Wellness Table</p>
       </div>
-      <ul className="ricette">
-        {RICETTE.map((x) => (
-          <li key={x.id}>
-            <p className="sm">
-              {x.numero} · {x.info.join(' · ')}
-            </p>
-            <h3>{x.titolo}</h3>
-            <p className="sm" style={{ margin: '4px 0 10px' }}>
-              {x.ingredienti
-                .filter((i) => i.reparto)
-                .slice(0, 4)
-                .map((i) => i.perSpesa ?? i.nome)
-                .join(', ')}
-            </p>
-            <div className="row">
-              <button className="alt" data-ricetta={x.id} onClick={() => setAperta(x.id)}>
-                Apri la ricetta
-              </button>
-              {s.spesa.includes(x.id) && <span className="tag">Nella spesa</span>}
-            </div>
-          </li>
-        ))}
-      </ul>
-      <ListaSpesa />
-      <p className="sm avvertenza">
-        Educazione alimentare, non attività sanitaria: nessuna diagnosi né piano alimentare. Le quantità sono indicative. Per
-        allergie, intolleranze o condizioni cliniche senti il tuo medico.
-      </p>
+      <div className="duo">
+        <div className="colonna">
+          <ul className="ricette">
+            {RICETTE.map((x) => (
+              <li key={x.id}>
+                <p className="sm">
+                  {x.numero} · {x.info.join(' · ')}
+                </p>
+                <h3>{x.titolo}</h3>
+                <p className="sm" style={{ margin: '4px 0 10px' }}>
+                  {x.ingredienti
+                    .filter((i) => i.reparto)
+                    .slice(0, 4)
+                    .map((i) => i.perSpesa ?? i.nome)
+                    .join(', ')}
+                </p>
+                <div className="row">
+                  <button className="alt" data-ricetta={x.id} onClick={() => setAperta(x.id)}>
+                    Apri la ricetta
+                  </button>
+                  {s.spesa.includes(x.id) && <span className="tag">Nella spesa</span>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="colonna">
+          <ListaSpesa />
+          <p className="sm avvertenza">
+            Educazione alimentare, non attività sanitaria: nessuna diagnosi né piano alimentare. Le quantità sono indicative. Per
+            allergie, intolleranze o condizioni cliniche senti il tuo medico.
+          </p>
+        </div>
+      </div>
     </>
   )
 }

@@ -39,13 +39,15 @@ export function Studio() {
 
   const schermo = useRef<HTMLDivElement>(null)
   const passoPrima = useRef(s.guida)
+  const vistaPrima = useRef(s.vista)
   // Cambiando tab si parte dall'alto; con la guida, dalla zona che sta spiegando.
   useEffect(() => {
-    const guidato = s.guida !== null && s.guida !== passoPrima.current
+    const guidato = s.guida !== null && (s.guida !== passoPrima.current || s.vista !== vistaPrima.current)
+    vistaPrima.current = s.vista
     passoPrima.current = s.guida
     const z = guidato ? document.getElementById(GUIDA[s.guida!].zona) : null
     schermo.current?.scrollTo(0, z ? z.offsetTop - 16 : 0)
-  }, [s.tabDaniela, s.cliente, s.guida])
+  }, [s.tabDaniela, s.cliente, s.guida, s.vista])
 
   return (
     <section className="app studio" aria-label="Vista di Daniela">
@@ -66,7 +68,7 @@ export function Studio() {
             </div>
             <div>
               <b>{1 + Number(s.sessione0)}</b>
-              <span>Sessioni 0 richieste</span>
+              <span>Sessioni 0</span>
             </div>
           </div>
         </div>

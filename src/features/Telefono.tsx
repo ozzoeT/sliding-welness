@@ -52,7 +52,7 @@ export function Telefono() {
 
   return (
     <section ref={telefono} className="app telefono" aria-label="App cliente">
-      <div ref={schermo} className="schermo">
+      <div ref={schermo} className={bussola || s.sezione === 'oggi' ? 'schermo con-porta' : 'schermo'}>
         <Porta {...porta} alta={!!fase} nascosta={!bussola && s.sezione !== 'oggi'} stile={s.stile} />
         <div className="corpo">
           {bussola ? (

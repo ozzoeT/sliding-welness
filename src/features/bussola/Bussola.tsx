@@ -48,7 +48,7 @@ export function Bussola() {
         </ol>
         <div className="note">
           <p>
-            <b>Privacy.</b> Le tue risposte restano su questo telefono. Daniela le riceve soltanto se chiedi la Sessione 0.
+            <b>Privacy.</b> Le tue risposte restano su questo dispositivo. Daniela le riceve soltanto se chiedi la Sessione 0.
           </p>
         </div>
         <button className="go" onClick={() => vai(1)}>

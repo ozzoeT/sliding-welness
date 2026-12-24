@@ -16,7 +16,12 @@ export function Lab() {
     else if (!combo) apriCombo.current?.focus()
   }, [combo])
 
-  if (combo) return <Combo chiudi={() => setCombo(false)} />
+  if (combo)
+    return (
+      <div className="colonna stretto">
+        <Combo chiudi={() => setCombo(false)} />
+      </div>
+    )
 
   return (
     <>
@@ -34,20 +39,32 @@ export function Lab() {
             : 'La Sessione 0 dura 50 minuti. Completando la bussola è gratuita, con 20 € di credito se prosegui.'}
         </p>
         <button className="go" onClick={() => fai({ tipo: 'bussolaApri' })}>
-          {!s.bussola.completata ? 'Fai la bussola' : s.sessione0 ? 'Rivedi la bussola inviata' : 'Rivedi la bussola e chiedi la Sessione 0'}
+          {!s.bussola.completata
+            ? 'Fai la bussola'
+            : s.sessione0
+              ? 'Rivedi la bussola inviata'
+              : 'Rivedi la bussola e chiedi la Sessione 0'}
         </button>
       </div>
-      <Formule />
-      <div className="note">
-        <h3>Work &amp; Wellness</h3>
-        <p style={{ margin: '6px 0 10px' }}>
-          Prenoti per lavorare. Aggiungi un momento per te: sala, attività e doccia in una sola richiesta.
-        </p>
-        <div className="row">
-          <button ref={apriCombo} className="alt" onClick={() => setCombo(true)}>
-            {s.combo.stato ? 'Vedi la tua combo' : 'Componi la tua combo'}
-          </button>
-          {s.combo.stato && <span className="tag">{s.combo.stato === 'confermata' ? 'Confermata' : 'Richiesta inviata'}</span>}
+      <div className="duo">
+        <div className="colonna">
+          <Formule />
+        </div>
+        <div className="colonna">
+          <div className="note">
+            <h3>Work &amp; Wellness</h3>
+            <p style={{ margin: '6px 0 10px' }}>
+              Prenoti per lavorare. Aggiungi un momento per te: sala, attività e doccia in una sola richiesta.
+            </p>
+            <div className="row">
+              <button ref={apriCombo} className="alt" onClick={() => setCombo(true)}>
+                {s.combo.stato ? 'Vedi la tua combo' : 'Componi la tua combo'}
+              </button>
+              {s.combo.stato && (
+                <span className="tag">{s.combo.stato === 'confermata' ? 'Confermata' : 'Richiesta inviata'}</span>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </>

@@ -134,3 +134,13 @@ test('la Home porta a scheda, lezione e bussola, e la barra dei tab resta in vis
   await t.getByRole('button', { name: 'Non ora' }).click()
   await expect(t.getByRole('heading', { name: 'Come arrivi, adesso?' })).toBeFocused()
 })
+
+test('da computer la vista trainee usa tutta la larghezza, porta accanto al gesto', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 })
+  const app = (await telefono(page).boundingBox())!
+  const porta = (await page.getByTestId('porta').boundingBox())!
+  const titolo = (await telefono(page).getByRole('heading', { name: 'Come arrivi, adesso?' }).boundingBox())!
+  expect(app.width).toBeGreaterThan(1000)
+  expect(porta.height).toBeGreaterThan(600)
+  expect(titolo.x).toBeGreaterThan(porta.x + porta.width)
+})

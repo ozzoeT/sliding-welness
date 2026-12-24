@@ -44,15 +44,25 @@ export function App() {
       <header className="intestazione">
         <div>
           <h1>Sliding Wellness</h1>
-          <p className="sm">Concept con persone e dati di esempio.</p>
+          <p className="sm">
+            <b className="vedi-come" aria-hidden="true">
+              Vedi come
+            </b>
+            <span className="esteso">Concept con persone e dati di esempio.</span>
+            <span className="breve" aria-hidden="true">
+              Dati di esempio
+            </span>
+          </p>
         </div>
         <div className="comandi">
           <div className="viste" role="group" aria-label="Vista">
             <button aria-pressed={s.vista === 'cliente'} onClick={() => fai({ tipo: 'vista', vista: 'cliente' })}>
-              Vedi come trainee
+              <span className="esteso">Vedi come </span>
+              <span className="chi-sono">trainee</span>
             </button>
             <button aria-pressed={s.vista === 'daniela'} onClick={() => fai({ tipo: 'vista', vista: 'daniela' })}>
-              Vedi come Daniela
+              <span className="esteso">Vedi come </span>
+              <span className="chi-sono">Daniela</span>
               {inAttesa > 0 && s.vista === 'cliente' && (
                 <span className="bollo">
                   {inAttesa}

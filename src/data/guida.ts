@@ -16,26 +16,26 @@ export const GUIDA: PassoGuida[] = [
     tab: 'oggi',
     zona: 'z-riepilogo',
     titolo: 'Arrivi già preparata',
-    testo: 'Leggi in 20 secondi come sta una persona, qui Giulia, e com’è andata a casa. Il check-in lo vedi solo se lo condivide.',
+    testo: 'Come sta Giulia e com’è andata a casa. Il check-in c’è solo se lo condivide.',
   },
   {
     tab: 'oggi',
     zona: 'z-conferme',
     titolo: 'Le richieste in un posto solo',
-    testo: 'Lezioni, sale, Sessione 0: arrivano tutte qui. Quando confermi una lezione o una sala, Giulia lo vede subito.',
+    testo: 'Lezioni, sale, Sessione 0. Confermi con un tocco e Giulia lo vede subito.',
   },
   {
     tab: 'clienti',
     zona: 'z-clienti',
     titolo: 'Le tue persone',
-    testo: 'In cima trovi chi ha bisogno di te: un fastidio, una lezione che scade, qualcuno che manca da un po’. Tocca un nome per aprirlo.',
+    testo: 'In cima chi ha bisogno di te. Tocca un nome per aprire la sua pagina.',
   },
   {
     tab: 'clienti',
     cliente: 'Giulia',
     zona: 'z-scheda',
     titolo: 'La scheda la decidi tu',
-    testo: 'Tocca un esercizio per aggiungerlo o toglierlo, poi invia. Se Giulia sente un fastidio, la scheda si ferma finché non la riattivi.',
+    testo: 'Aggiungi o togli esercizi, poi invia. Un fastidio la mette in pausa finché non la riattivi.',
   },
   {
     tab: 'clienti',
@@ -48,6 +48,6 @@ export const GUIDA: PassoGuida[] = [
     tab: 'posti',
     zona: 'z-posti',
     titolo: 'I posti liberi si propongono da soli',
-    testo: 'Prima a chi ha lezioni in scadenza. Se non risponde, si passa alla persona successiva.',
+    testo: 'Prima a chi ha lezioni in scadenza, poi alla persona successiva.',
   },
 ]

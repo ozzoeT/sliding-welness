@@ -24,23 +24,25 @@ export function PassoGuidato() {
   const ultimo = n === GUIDA.length - 1
   return (
     <section className="passo-guida" aria-label="Percorso guidato">
-      <p className="sm">
-        Percorso guidato · {n + 1} di {GUIDA.length}
-      </p>
       <h3 ref={titolo} tabIndex={-1}>
         {p.titolo}
       </h3>
+      <button className="chiudi" aria-label="Chiudi la guida" onClick={() => fai({ tipo: 'guida', passo: null })}>
+        ×
+      </button>
       <p>{p.testo}</p>
       <div className="row">
-        <button className="go" onClick={() => fai({ tipo: 'guida', passo: ultimo ? null : n + 1 })}>
-          {ultimo ? 'Ho capito' : 'Avanti'}
-        </button>
+        <span className="sm">
+          Guida, {n + 1} di {GUIDA.length}
+        </span>
         {n > 0 && (
           <button className="alt" onClick={() => fai({ tipo: 'guida', passo: n - 1 })}>
             Indietro
           </button>
         )}
-        {!ultimo && <button onClick={() => fai({ tipo: 'guida', passo: null })}>Chiudi la guida</button>}
+        <button className="go" onClick={() => fai({ tipo: 'guida', passo: ultimo ? null : n + 1 })}>
+          {ultimo ? 'Ho capito' : 'Avanti'}
+        </button>
       </div>
     </section>
   )

@@ -121,8 +121,6 @@ test('percorso guidato: sei passi sulle schermate vere, poi si chiude e si riapr
   await page.getByRole('button', { name: 'Mostrami: La scheda la decidi tu' }).click()
   await expect(g.getByRole('heading', { name: 'La scheda la decidi tu' })).toBeFocused()
   await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
   await page.keyboard.press('Enter') // Chiudi la guida
   await expect(g).toHaveCount(0)
   await page.reload()
@@ -168,4 +166,17 @@ test('Clienti: chi guardare per primo, pagina di ognuno, ritorno alla riga', asy
   await tab(page, 'Oggi')
   await d.getByRole('button', { name: 'Apri Sara' }).click()
   await expect(d.getByText('Vi vedete oggi alle 11:00.')).toBeVisible()
+})
+
+test('su un telefono basso la guida non copre ciò che spiega', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 })
+  await come(page, 'Daniela')
+  const guida = page.getByRole('region', { name: 'Percorso guidato' })
+  await expect(guida).toBeVisible()
+  for (const zona of ['#z-riepilogo', '#z-conferme']) {
+    const z = (await page.locator(zona).boundingBox())!
+    expect(z.y).toBeGreaterThanOrEqual(64)
+    expect(z.y + z.height).toBeLessThanOrEqual((await guida.boundingBox())!.y)
+    await guida.getByRole('button', { name: 'Avanti' }).click()
+  }
 })

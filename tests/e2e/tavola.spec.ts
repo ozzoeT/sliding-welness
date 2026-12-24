@@ -48,7 +48,7 @@ test('lo Sliding Journal resta sul telefono e Daniela non lo vede', async ({ pag
   const t = telefono(page)
   await t.locator('.ricette li').filter({ hasText: 'Cremoso' }).getByRole('button', { name: 'Apri la ricetta' }).click()
   await t.getByLabel('Il tuo Sliding Journal').fill('Una colazione seduta, il sabato.')
-  await expect(t.getByText('Resta su questo telefono. Daniela non lo vede.')).toBeVisible()
+  await expect(t.getByText('Resta su questo dispositivo. Daniela non lo vede.')).toBeVisible()
   await expect(page.locator('.studio')).not.toContainText('Una colazione seduta')
   await page.reload()
   await t.getByRole('button', { name: 'Tavola' }).click()

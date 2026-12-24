@@ -101,37 +101,58 @@ button {
 .intestazione h1 {
   font-size: 26px;
 }
-@media (max-width: 999px) {
-  .intestazione h1 {
-    font-size: 17px;
-  }
-  .intestazione p {
-    font-size: 12px;
-    line-height: 1.25;
-  }
-}
 .comandi {
   display: flex;
   gap: 8px;
   align-items: center;
   flex: none;
 }
-/* Sul telefono: titolo e menu in alto, sotto la scelta della vista a tutta larghezza. */
+.vedi-come,
+.breve {
+  display: none;
+}
+/* Sul telefono una riga sola: chi stai guardando e il menu della demo. */
 @media (max-width: 999px) {
   .intestazione {
-    flex-wrap: wrap;
-    align-content: center;
-    gap: 6px 12px;
+    gap: 8px;
+    padding: 0 12px;
   }
-  .intestazione > div:first-child {
-    flex: 1;
+  .intestazione h1,
+  .esteso {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .vedi-come,
+  .breve {
+    display: block;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .vedi-come {
+    color: var(--ink);
+  }
+  .breve {
+    font-size: 12px;
+  }
+  .chi-sono {
+    display: inline-block;
+  }
+  .chi-sono::first-letter {
+    text-transform: uppercase;
   }
   .comandi {
-    display: contents;
+    gap: 6px;
   }
   .viste {
-    order: 3;
-    flex-basis: 100%;
+    padding: 2px;
+  }
+  .viste button,
+  .comandi > button {
+    padding: 8px 10px;
   }
 }
 .menu-posizione {
@@ -193,7 +214,7 @@ button {
   color: #fff;
 }
 
-/* Palco: sul telefono l'app riempie lo schermo; da computer, cliente e Daniela affiancati.
+/* Palco: sul telefono l'app riempie lo schermo; da computer è un pannello largo.
    Lo scorrimento sta dentro .schermo, così la barra dei tab resta sempre in vista. */
 :root {
   --testata: 64px;
@@ -227,35 +248,28 @@ button {
 [data-v='daniela'] .telefono {
   display: none;
 }
-@media (max-width: 999px) {
-  :root {
-    --testata: 116px;
-  }
-}
-/* Da computer: la trainee dentro un telefono, Daniela in un pannello con il menu a sinistra. */
+/* Da computer: un pannello a tutta larghezza con il menu a sinistra, per entrambe le viste. */
 @media (min-width: 1000px) {
+  :root {
+    --altezza: clamp(620px, calc(100dvh - var(--testata) - 24px), 900px);
+  }
   .palco {
     padding: 0 16px 40px;
   }
   .app {
-    height: clamp(620px, calc(100dvh - var(--testata) - 24px), 860px);
-    border-radius: var(--app);
-  }
-  .telefono {
-    max-width: 400px;
-  }
-  .studio {
+    height: var(--altezza);
     max-width: none;
+    border-radius: var(--app);
     display: grid;
     grid-template: 'nav schermo' minmax(0, 1fr) 'nav guida' auto / 200px minmax(0, 1fr);
   }
-  .studio .schermo {
+  .app > .schermo {
     grid-area: schermo;
   }
-  .studio .passo-guida {
+  .app > .passo-guida {
     grid-area: guida;
   }
-  .studio .nav {
+  .app > .nav {
     grid-area: nav;
     grid-auto-flow: row;
     align-content: start;
@@ -264,7 +278,7 @@ button {
     border-top: 0;
     border-right: 1px solid var(--line);
   }
-  .studio .nav button {
+  .app > .nav button {
     font-size: 16px;
     display: flex;
     align-items: center;
@@ -272,12 +286,47 @@ button {
     padding: 12px 18px;
     text-align: left;
   }
-  .studio .nav button[aria-current='page'] {
+  .app > .nav button[aria-current='page'] {
     box-shadow: inset 3px 0 var(--accent);
   }
-  .studio .nav .bollo {
+  .app > .nav .bollo {
     position: static;
     margin-left: auto;
+  }
+  .telefono .corpo {
+    padding: 32px 36px;
+  }
+  /* Home e bussola: la porta a sinistra, grande e ferma; il gesto a destra. */
+  .con-porta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .con-porta .scena,
+  .con-porta .scena.alta {
+    position: sticky;
+    top: 0;
+    height: var(--altezza);
+  }
+  .stretto {
+    max-width: 680px;
+  }
+  .colonna > .separa:first-child,
+  .colonna > .formule:first-child > .separa {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .app .lettore {
+    flex-direction: row;
+  }
+  .app .lettore .video {
+    height: auto;
+    flex: 1.1;
+  }
+  .app .lettore .corpo {
+    flex: 1;
+    align-content: center;
+    overflow-y: auto;
   }
 }
 .corpo {

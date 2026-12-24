@@ -12,7 +12,6 @@ export function Movimento({ telefono }: { telefono: RefObject<HTMLElement | null
   const [lettore, setLettore] = useState<null | { live: boolean }>(null)
   const ritorno = useRef<HTMLButtonElement | null>(null)
 
-
   const orari = prossimiOrari()
   const oggi = sessioneDiOggi(s)
   const versione = VERSIONI.find((v) => v.id === s.versioneScheda)!
@@ -27,128 +26,141 @@ export function Movimento({ telefono }: { telefono: RefObject<HTMLElement | null
 
   return (
     <>
-      <div>
-        <p className="sm">Prima della prossima lezione</p>
-        <h2 style={{ fontSize: 28, marginTop: 4 }}>A casa con Daniela</h2>
-        <p className="sm" style={{ marginTop: 4 }}>
-          {s.casa.esercizi.length} esercizi. Serve solo un tappetino.
-        </p>
-      </div>
-      {s.casa.nuova && <p className="tag">Nuova scheda da Daniela</p>}
+      <div className="duo">
+        <div className="colonna">
+          <div>
+            <p className="sm">Prima della prossima lezione</p>
+            <h2 style={{ fontSize: 28, marginTop: 4 }}>A casa con Daniela</h2>
+            <p className="sm" style={{ marginTop: 4 }}>
+              {s.casa.esercizi.length} esercizi. Serve solo un tappetino.
+            </p>
+          </div>
+          {s.casa.nuova && <p className="tag">Nuova scheda da Daniela</p>}
 
-      <fieldset className="versioni">
-        <legend>Quanto tempo hai oggi?</legend>
-        {VERSIONI.map((v) => (
-          <label key={v.id}>
-            <input
-              type="radio"
-              name="versione"
-              value={v.id}
-              checked={s.versioneScheda === v.id}
-              onChange={() => fai({ tipo: 'versioneScheda', versione: v.id })}
-            />
-            <span>
-              <b>{v.nome}</b>
-              <span className="sm">
-                {v.giri} {v.giri === 1 ? 'giro' : 'giri'}, circa {minuti(s.casa.esercizi, v.giri)} min
-              </span>
-              <span className="sm">{v.per}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
-
-      <ul className="esercizi">
-        {s.casa.esercizi.map((i) => (
-          <li key={i}>
-            <Miniatura esercizio={i} />
-            <div>
-              <b>{ESERCIZI[i].nome}</b>
-              <p className="sm">{ESERCIZI[i].secondi} secondi</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      {s.casa.inPausa ? (
-        <div className="note" role="status">
-          <b>Scheda in pausa</b>
-          <p>Hai segnalato un fastidio. Senti Daniela prima di riprendere: la riattiva lei.</p>
-        </div>
-      ) : (
-        <div>
-          <button className="go" style={{ width: '100%' }} onClick={(e) => apri(false, e.currentTarget)}>
-            {oggi ? 'Rifai la sessione' : `Inizia la versione ${versione.nome.toLowerCase()}`}
-          </button>
-          <p className="sm" style={{ marginTop: 6 }}>
-            Alla fine ti chiedo com’è andata. La risposta arriva a Daniela.
-          </p>
-        </div>
-      )}
-
-      <div className="note">
-        <h3>Vuoi farla insieme?</h3>
-        <p style={{ margin: '6px 0 10px' }}>15 minuti in video con Daniela, per rivedere i movimenti.</p>
-        <button className="alt" onClick={(e) => apri(true, e.currentTarget)}>
-          Entra in videochiamata
-        </button>
-      </div>
-
-      <div className="separa">
-        <h2 style={{ fontSize: 28 }}>{PERCORSO.nome}</h2>
-        <p className="sm">
-          Percorso da {PERCORSO.lezioni} lezioni, {PERCORSO.luogo}
-        </p>
-      </div>
-      <div>
-        <div className="punti" aria-hidden="true">
-          {Array.from({ length: PERCORSO.lezioni }, (_, i) => (
-            <i
-              key={i}
-              className={
-                i < PERCORSO.fatte ? 'f' : i < PERCORSO.fatte + confermate ? 'b' : i < PERCORSO.fatte + s.prenotazioni.length ? 'r' : ''
-              }
-            />
-          ))}
-        </div>
-        <p style={{ marginTop: 8 }}>
-          {PERCORSO.fatte} fatte, {confermate} {confermate === 1 ? 'confermata' : 'confermate'}
-          {richieste > 0 && `, ${richieste} in attesa di conferma`}, {restano} da prenotare
-        </p>
-      </div>
-      <div>
-        <h3>Prossimi orari</h3>
-        <p className="sm" style={{ marginTop: 4 }}>
-          Mandi una richiesta. Daniela la conferma e la vedi qui.
-        </p>
-        <ul className="orari">
-          {orari.map((o) => {
-            const p = s.prenotazioni.find((x) => x.orario === o.id)
-            return (
-              <li key={o.id}>
+          <fieldset className="versioni">
+            <legend>Quanto tempo hai oggi?</legend>
+            {VERSIONI.map((v) => (
+              <label key={v.id}>
+                <input
+                  type="radio"
+                  name="versione"
+                  value={v.id}
+                  checked={s.versioneScheda === v.id}
+                  onChange={() => fai({ tipo: 'versioneScheda', versione: v.id })}
+                />
                 <span>
-                  {o.etichetta}
-                  {p && (
-                    <span className="tag" style={{ display: 'block' }}>
-                      {p.stato === 'confermata' ? 'Confermata da Daniela' : 'Richiesta inviata'}
-                    </span>
-                  )}
+                  <b>{v.nome}</b>
+                  <span className="sm">
+                    {v.giri} {v.giri === 1 ? 'giro' : 'giri'}, circa {minuti(s.casa.esercizi, v.giri)} min
+                  </span>
+                  <span className="sm">{v.per}</span>
                 </span>
-                {p ? (
-                  <button className="alt" onClick={() => fai({ tipo: 'annullaPrenotazione', orario: o.id, etichetta: o.etichetta })}>
-                    Annulla
-                  </button>
-                ) : (
-                  <button className="go" disabled={restano <= 0} onClick={() => fai({ tipo: 'prenota', orario: o.id })}>
-                    Prenota
-                  </button>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      </div>
+              </label>
+            ))}
+          </fieldset>
 
+          <ul className="esercizi">
+            {s.casa.esercizi.map((i) => (
+              <li key={i}>
+                <Miniatura esercizio={i} />
+                <div>
+                  <b>{ESERCIZI[i].nome}</b>
+                  <p className="sm">{ESERCIZI[i].secondi} secondi</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {s.casa.inPausa ? (
+            <div className="note" role="status">
+              <b>Scheda in pausa</b>
+              <p>Hai segnalato un fastidio. Senti Daniela prima di riprendere: la riattiva lei.</p>
+            </div>
+          ) : (
+            <div>
+              <button className="go" style={{ width: '100%' }} onClick={(e) => apri(false, e.currentTarget)}>
+                {oggi ? 'Rifai la sessione' : `Inizia la versione ${versione.nome.toLowerCase()}`}
+              </button>
+              <p className="sm" style={{ marginTop: 6 }}>
+                Alla fine ti chiedo com’è andata. La risposta arriva a Daniela.
+              </p>
+            </div>
+          )}
+        </div>
+        <div className="colonna">
+          <div className="note">
+            <h3>Vuoi farla insieme?</h3>
+            <p style={{ margin: '6px 0 10px' }}>15 minuti in video con Daniela, per rivedere i movimenti.</p>
+            <button className="alt" onClick={(e) => apri(true, e.currentTarget)}>
+              Entra in videochiamata
+            </button>
+          </div>
+
+          <div className="separa">
+            <h2 style={{ fontSize: 28 }}>{PERCORSO.nome}</h2>
+            <p className="sm">
+              Percorso da {PERCORSO.lezioni} lezioni, {PERCORSO.luogo}
+            </p>
+          </div>
+          <div>
+            <div className="punti" aria-hidden="true">
+              {Array.from({ length: PERCORSO.lezioni }, (_, i) => (
+                <i
+                  key={i}
+                  className={
+                    i < PERCORSO.fatte
+                      ? 'f'
+                      : i < PERCORSO.fatte + confermate
+                        ? 'b'
+                        : i < PERCORSO.fatte + s.prenotazioni.length
+                          ? 'r'
+                          : ''
+                  }
+                />
+              ))}
+            </div>
+            <p style={{ marginTop: 8 }}>
+              {PERCORSO.fatte} fatte, {confermate} {confermate === 1 ? 'confermata' : 'confermate'}
+              {richieste > 0 && `, ${richieste} in attesa di conferma`}, {restano} da prenotare
+            </p>
+          </div>
+          <div>
+            <h3>Prossimi orari</h3>
+            <p className="sm" style={{ marginTop: 4 }}>
+              Mandi una richiesta. Daniela la conferma e la vedi qui.
+            </p>
+            <ul className="orari">
+              {orari.map((o) => {
+                const p = s.prenotazioni.find((x) => x.orario === o.id)
+                return (
+                  <li key={o.id}>
+                    <span>
+                      {o.etichetta}
+                      {p && (
+                        <span className="tag" style={{ display: 'block' }}>
+                          {p.stato === 'confermata' ? 'Confermata da Daniela' : 'Richiesta inviata'}
+                        </span>
+                      )}
+                    </span>
+                    {p ? (
+                      <button
+                        className="alt"
+                        onClick={() => fai({ tipo: 'annullaPrenotazione', orario: o.id, etichetta: o.etichetta })}
+                      >
+                        Annulla
+                      </button>
+                    ) : (
+                      <button className="go" disabled={restano <= 0} onClick={() => fai({ tipo: 'prenota', orario: o.id })}>
+                        Prenota
+                      </button>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        </div>
+      </div>
       <Player
         aperto={!!lettore}
         live={!!lettore?.live}
