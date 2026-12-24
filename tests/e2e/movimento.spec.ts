@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
+import { come, studio, telefono } from './viste'
 
-const telefono = (p: Page) => p.getByRole('region', { name: 'App cliente' })
-const studio = (p: Page) => p.getByRole('region', { name: 'Vista di Daniela' })
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 1000 })
@@ -63,7 +62,9 @@ test('un fastidio mette in pausa la scheda finché Daniela non la riattiva', asy
   await expect(t.getByText('Scheda in pausa')).toBeVisible()
   await expect(t.getByRole('button', { name: /^Inizia|^Rifai la sessione/ })).toHaveCount(0)
   await expect(studio(page)).toContainText('Ha segnalato un fastidio in «Ponte»: parti da lì. La scheda è in pausa.')
+  await come(page, 'Daniela')
   await studio(page).getByRole('button', { name: 'Riattiva la scheda', exact: true }).click()
+  await come(page, 'trainee')
   await expect(t.getByRole('button', { name: 'Rifai la sessione' })).toBeVisible()
 })
 
@@ -91,7 +92,9 @@ test('prenotazione: richiesta, conferma di Daniela, limite del percorso', async 
   await expect(righe.nth(0)).toContainText('Richiesta inviata')
   await expect(t.getByText('5 fatte, 0 confermate, 1 in attesa di conferma, 2 da prenotare')).toBeVisible()
 
+  await come(page, 'Daniela')
   await studio(page).getByRole('button', { name: 'Conferma' }).click()
+  await come(page, 'trainee')
   await expect(righe.nth(0)).toContainText('Confermata da Daniela')
 
   await righe.nth(1).getByRole('button', { name: 'Prenota' }).click()

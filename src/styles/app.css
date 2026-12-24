@@ -116,16 +116,22 @@ button {
   align-items: center;
   flex: none;
 }
+/* Sul telefono: titolo e menu in alto, sotto la scelta della vista a tutta larghezza. */
 @media (max-width: 999px) {
-  .comandi {
-    gap: 6px;
+  .intestazione {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 6px 12px;
   }
-  .comandi button {
-    font-size: 14px;
-    padding: 6px 9px;
+  .intestazione > div:first-child {
+    flex: 1;
+  }
+  .comandi {
+    display: contents;
   }
   .viste {
-    padding: 0 !important;
+    order: 3;
+    flex-basis: 100%;
   }
 }
 .menu-posizione {
@@ -169,6 +175,19 @@ button {
   border-radius: var(--rad);
   padding: 4px;
 }
+.viste button {
+  flex: 1;
+  position: relative;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.viste .bollo {
+  position: static;
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 12px;
+}
 .viste button[aria-pressed='true'] {
   background: var(--deep);
   color: #fff;
@@ -208,24 +227,57 @@ button {
 [data-v='daniela'] .telefono {
   display: none;
 }
+@media (max-width: 999px) {
+  :root {
+    --testata: 116px;
+  }
+}
+/* Da computer: la trainee dentro un telefono, Daniela in un pannello con il menu a sinistra. */
 @media (min-width: 1000px) {
   .palco {
-    grid-template-columns: 400px minmax(0, 1fr);
-    gap: 24px;
     padding: 0 16px 40px;
   }
   .app {
     height: clamp(620px, calc(100dvh - var(--testata) - 24px), 860px);
     border-radius: var(--app);
   }
+  .telefono {
+    max-width: 400px;
+  }
   .studio {
     max-width: none;
+    display: grid;
+    grid-template: 'nav schermo' minmax(0, 1fr) 'nav guida' auto / 200px minmax(0, 1fr);
   }
-  .viste {
-    display: none;
+  .studio .schermo {
+    grid-area: schermo;
   }
-  [data-v] .app {
+  .studio .passo-guida {
+    grid-area: guida;
+  }
+  .studio .nav {
+    grid-area: nav;
+    grid-auto-flow: row;
+    align-content: start;
+    gap: 4px;
+    padding: 16px 0;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+  }
+  .studio .nav button {
+    font-size: 16px;
     display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    text-align: left;
+  }
+  .studio .nav button[aria-current='page'] {
+    box-shadow: inset 3px 0 var(--accent);
+  }
+  .studio .nav .bollo {
+    position: static;
+    margin-left: auto;
   }
 }
 .corpo {
@@ -296,8 +348,21 @@ button {
   text-align: left;
   padding: 12px 2px;
 }
-.giornata button > span:first-child {
+.giornata button > span:first-child,
+.giornata .chi {
   display: grid;
+}
+.giornata .chi {
+  flex: 1;
+}
+.giornata .iniziale {
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tint);
+  font: var(--fw) 20px/1 var(--fh);
 }
 .giornata button > span:last-child {
   color: var(--accent);

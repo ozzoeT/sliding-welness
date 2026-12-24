@@ -40,3 +40,20 @@ export const dataBreve = (giorniFa: number, oggi = new Date()) =>
         day: 'numeric',
         month: 'short',
       })
+
+/** Richieste di Giulia a cui Daniela deve rispondere. */
+export const richiesteInAttesa = (s: Stato) =>
+  s.prenotazioni.filter((p) => p.stato === 'richiesta').length +
+  Number(s.combo.stato === 'richiesta') +
+  s.gruppo.length +
+  s.formule.length +
+  Number(s.sessione0)
+
+/** Perché guardare Giulia per prima, dalla cosa più urgente. */
+export function avvisoGiulia(s: Stato): string | undefined {
+  if (s.casa.inPausa) return 'Fastidio segnalato, scheda in pausa'
+  const n = richiesteInAttesa(s)
+  if (n) return n === 1 ? '1 richiesta da confermare' : `${n} richieste da confermare`
+  const f = s.sessioni.slice(-8).filter((x) => x.fastidio).length
+  if (f) return f === 1 ? '1 fastidio nelle sessioni a casa' : `${f} fastidi nelle sessioni a casa`
+}

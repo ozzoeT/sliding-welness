@@ -52,7 +52,7 @@ export function ComeFunziona() {
     <>
       <div>
         <h2 style={{ fontSize: 28 }}>Come funziona</h2>
-        <p style={{ marginTop: 6 }}>Cinque passi, sulle tue schermate vere.</p>
+        <p style={{ marginTop: 6 }}>Sei passi, sulle tue schermate vere.</p>
       </div>
       <button className="go" onClick={() => fai({ tipo: 'guida', passo: 0 })}>
         Inizia il percorso guidato

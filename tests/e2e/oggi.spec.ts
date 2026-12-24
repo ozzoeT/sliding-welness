@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
+import { come, studio, telefono } from './viste'
 
-const telefono = (p: Page) => p.getByRole('region', { name: 'App cliente' })
-const studio = (p: Page) => p.getByRole('region', { name: 'Vista di Daniela' })
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./')

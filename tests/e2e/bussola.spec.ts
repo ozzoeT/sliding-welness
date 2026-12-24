@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
+import { come, studio, telefono } from './viste'
 
-const telefono = (p: Page) => p.getByRole('region', { name: 'App cliente' })
-const daniela = (p: Page) => p.getByRole('region', { name: 'Vista di Daniela' })
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 1000 })
@@ -42,14 +41,16 @@ test('nessun invio senza richiesta esplicita; con la richiesta Daniela vede la s
   await compila(page)
   await t.getByRole('button', { name: 'Genera la tua bussola' }).click()
   await t.getByLabel(/qual è il tuo obiettivo/).fill('Muovermi senza rigidità dopo il lavoro')
-  await expect(daniela(page)).not.toContainText('passo molte ore')
+  await expect(studio(page)).not.toContainText('passo molte ore')
   await t.getByRole('button', { name: 'Richiedi la Sessione 0 gratuita' }).click()
   await expect(t.getByText('Daniela ha la tua bussola e ti risponde entro 24 ore.')).toBeVisible()
-  const b = daniela(page).getByRole('definition').filter({ hasText: 'passo molte ore' })
+  const b = studio(page).getByRole('definition').filter({ hasText: 'passo molte ore' })
+  await come(page, 'Daniela')
   await expect(b).toBeVisible()
-  await expect(daniela(page)).toContainText('«Muovermi senza rigidità dopo il lavoro»')
+  await expect(studio(page)).toContainText('«Muovermi senza rigidità dopo il lavoro»')
+  await come(page, 'trainee')
   await t.getByRole('button', { name: 'Richiesta inviata. Annulla' }).click()
-  await expect(daniela(page)).not.toContainText('passo molte ore')
+  await expect(studio(page)).not.toContainText('passo molte ore')
 })
 
 test('dopo la bussola: il micro-passo arriva in Home, la bussola si riapre dal Lab', async ({ page }) => {

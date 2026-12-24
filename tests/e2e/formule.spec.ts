@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
+import { come, studio, telefono } from './viste'
 
-const telefono = (p: Page) => p.getByRole('region', { name: 'App cliente' })
-const daniela = (p: Page) => p.getByRole('region', { name: 'Vista di Daniela' })
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 1000 })
@@ -28,9 +27,9 @@ test('piccolo gruppo: la lezione piena è bloccata, nell’altra si prende il te
   await libera.getByRole('button', { name: /Chiedi un posto/ }).click()
   await expect(libera.getByRole('img', { name: '3 posti occupati su 3' })).toBeVisible()
   await expect(libera.getByText('Posto richiesto')).toBeVisible()
-  await expect(daniela(page)).toContainText('Con Marta, Paolo: 3 posti su 3')
+  await expect(studio(page)).toContainText('Con Marta, Paolo: 3 posti su 3')
   await libera.getByRole('button', { name: /Lascia il posto/ }).click()
-  await expect(daniela(page)).not.toContainText('Con Marta, Paolo')
+  await expect(studio(page)).not.toContainText('Con Marta, Paolo')
 })
 
 test('chiedere informazioni su una formula e su AKUIS arriva a Daniela', async ({ page }) => {
@@ -40,7 +39,7 @@ test('chiedere informazioni su una formula e su AKUIS arriva a Daniela', async (
   await expect(t).toContainText('Forza, velocità e postura: i numeri li vedi.')
   await t.getByRole('button', { name: 'Chiedi a Daniela di Performance training con AKUIS' }).click()
   await expect(t.getByText('Daniela ha le tue richieste: prezzi, durate e giorni te li dice lei.')).toBeVisible()
-  const coda = daniela(page).locator('.lista-righe').first()
+  const coda = studio(page).locator('.lista-righe').first()
   await expect(coda).toContainText('Posturale')
   await expect(coda).toContainText('Performance training con AKUIS')
   await t.getByRole('button', { name: 'Annulla la richiesta su Posturale' }).click()

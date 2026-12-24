@@ -2,9 +2,10 @@ import { lezioniGruppo, NOMI_FORMULE, POSTI_GRUPPO } from '../../data/formule'
 import { prossimiOrari, PERCORSO } from '../../data/orari'
 import { AGENDA_OGGI, CLIENTE, DA_RISENTIRE } from '../../data/persone'
 import { riepilogoCombo } from '../../state/combo'
-import { riepilogoLezione } from '../../state/daniela'
+import { richiesteInAttesa, riepilogoLezione } from '../../state/daniela'
 import { bussolaPerDaniela, postiOccupati } from '../../state/stato'
 import { useStore } from '../../state/store'
+import { Clienti } from './Clienti'
 import { Grafico } from './Grafico'
 import { Messaggio } from './Messaggio'
 import { PostiLiberi } from './PostiLiberi'
@@ -17,7 +18,7 @@ import './studio.css'
 
 const TAB: { id: TabDaniela; nome: string }[] = [
   { id: 'oggi', nome: 'Oggi' },
-  { id: 'giulia', nome: CLIENTE.nome },
+  { id: 'clienti', nome: 'Clienti' },
   { id: 'posti', nome: 'Posti' },
   { id: 'guida', nome: 'Come funziona' },
 ]
@@ -33,7 +34,7 @@ export function Studio() {
   const comboAttesa = s.combo.stato === 'richiesta' ? combo : null
   const gruppi = lezioniGruppo().filter((l) => s.gruppo.includes(l.id))
 
-  const inAttesa = attesa.length + Number(!!comboAttesa) + gruppi.length + s.formule.length + Number(s.sessione0)
+  const inAttesa = richiesteInAttesa(s)
   const zona = (id: string) => ({ id, className: s.guida !== null && GUIDA[s.guida].zona === id ? 'zona in-guida' : 'zona' })
 
   const schermo = useRef<HTMLDivElement>(null)
@@ -44,7 +45,7 @@ export function Studio() {
     passoPrima.current = s.guida
     const z = guidato ? document.getElementById(GUIDA[s.guida!].zona) : null
     schermo.current?.scrollTo(0, z ? z.offsetTop - 16 : 0)
-  }, [s.tabDaniela, s.guida])
+  }, [s.tabDaniela, s.cliente, s.guida])
 
   return (
     <section className="app studio" aria-label="Vista di Daniela">
@@ -72,12 +73,12 @@ export function Studio() {
         <div className="corpo duo" hidden={s.tabDaniela !== 'oggi'}>
           <div className="colonna">
             <div {...zona('z-riepilogo')}>
-              <h3 style={{ fontSize: 21 }}>{CLIENTE.nome}</h3>
+              <h3 style={{ fontSize: 21 }}>Da vedere prima: {CLIENTE.nome}</h3>
               <p className="sm">
                 {PERCORSO.nome}, {PERCORSO.fatte} lezioni su {PERCORSO.lezioni}
               </p>
               <div className="note" role="status" style={{ marginTop: 12 }}>
-                <h3>Prima della lezione, in 20 secondi</h3>
+                <h3>In 20 secondi</h3>
                 {riepilogoLezione(s).map((r) => (
                   <p key={r} style={{ marginTop: 8 }}>
                     {r}
@@ -89,6 +90,9 @@ export function Studio() {
                   </button>
                 )}
               </div>
+              <button className="alt" style={{ marginTop: 12 }} onClick={() => fai({ tipo: 'cliente', nome: CLIENTE.nome })}>
+                Apri la pagina di {CLIENTE.nome}
+              </button>
               {confermate.map((p) => (
                 <p className="riga" key={p.orario}>
                   <span className="tag">Confermata</span> {etichetta(p.orario)}
@@ -195,8 +199,12 @@ export function Studio() {
                   <li key={x.ora}>
                     <span>
                       <b>{x.ora}</b> {x.nome}
+                      <br />
+                      <span className="sm">{x.cosa}</span>
                     </span>
-                    <span className="sm">{x.cosa}</span>
+                    <button className="alt" aria-label={`Apri ${x.nome}`} onClick={() => fai({ tipo: 'cliente', nome: x.nome })}>
+                      Apri
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -205,25 +213,26 @@ export function Studio() {
         </div>
 
         {/* I tab restano montati: una bozza a metà non si perde cambiando schermata. */}
-        <div className="corpo duo" hidden={s.tabDaniela !== 'giulia'}>
-          <div className="colonna">
-            <div>
-              <h2 style={{ fontSize: 28 }}>{CLIENTE.nome}</h2>
-              <p className="sm">
-                {PERCORSO.nome}, {PERCORSO.fatte} lezioni su {PERCORSO.lezioni}
-              </p>
-            </div>
-            <Grafico />
-            <div {...zona('z-messaggio')}>
-              <Messaggio />
-            </div>
-          </div>
-          <div className="colonna">
-            <div {...zona('z-scheda')}>
-              {/* La chiave fa ripartire la bozza quando la scheda cambia, anche con «Ricomincia la demo». */}
-              <SchedaComponibile key={s.casa.esercizi.join()} />
-            </div>
-          </div>
+        <div hidden={s.tabDaniela !== 'clienti'}>
+          <Clienti
+            zona={zona('z-clienti')}
+            giulia={
+              <>
+                <div className="colonna">
+                  <Grafico />
+                  <div {...zona('z-messaggio')}>
+                    <Messaggio />
+                  </div>
+                </div>
+                <div className="colonna">
+                  <div {...zona('z-scheda')}>
+                    {/* La chiave fa ripartire la bozza quando la scheda cambia, anche con «Ricomincia la demo». */}
+                    <SchedaComponibile key={s.casa.esercizi.join()} />
+                  </div>
+                </div>
+              </>
+            }
+          />
         </div>
 
         <div className="corpo duo" hidden={s.tabDaniela !== 'posti'}>

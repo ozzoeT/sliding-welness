@@ -1,5 +1,6 @@
 import { Popover } from '@base-ui/react/popover'
 import { useLayoutEffect, useState } from 'react'
+import { richiesteInAttesa } from './state/daniela'
 import type { Stile } from './state/stato'
 import { useStore } from './state/store'
 import { Telefono } from './features/Telefono'
@@ -29,6 +30,7 @@ const PERCHE: [string, string][] = [
 
 export function App() {
   const { s, fai } = useStore()
+  const inAttesa = richiesteInAttesa(s)
   const [menu, setMenu] = useState(false)
 
   // Prima degli effetti dei figli: la porta legge i colori dallo stile già applicato.
@@ -42,15 +44,21 @@ export function App() {
       <header className="intestazione">
         <div>
           <h1>Sliding Wellness</h1>
-          <p className="sm">Concept. Persone, orari e messaggi sono di esempio.</p>
+          <p className="sm">Concept con persone e dati di esempio.</p>
         </div>
         <div className="comandi">
           <div className="viste" role="group" aria-label="Vista">
             <button aria-pressed={s.vista === 'cliente'} onClick={() => fai({ tipo: 'vista', vista: 'cliente' })}>
-              Cliente
+              Vedi come trainee
             </button>
             <button aria-pressed={s.vista === 'daniela'} onClick={() => fai({ tipo: 'vista', vista: 'daniela' })}>
-              Daniela
+              Vedi come Daniela
+              {inAttesa > 0 && s.vista === 'cliente' && (
+                <span className="bollo">
+                  {inAttesa}
+                  <span className="visually-hidden"> in attesa</span>
+                </span>
+              )}
             </button>
           </div>
           <Popover.Root open={menu} onOpenChange={setMenu}>

@@ -48,7 +48,7 @@ export interface PostoLibero {
 }
 
 export interface Stato {
-  versione: 8
+  versione: 9
   stile: Stile
   /** Vista mostrata sotto i 1000 px. Sopra, cliente e Daniela sono affiancati. */
   vista: Vista
@@ -83,12 +83,14 @@ export interface Stato {
   /** Work & Wellness: sala, attività e doccia in una sola richiesta. */
   combo: Combo
   tabDaniela: TabDaniela
+  /** Persona aperta nel tab Clienti. null: l'elenco. */
+  cliente: string | null
   /** Passo del percorso guidato di Daniela. null: chiuso. */
   guida: number | null
 }
 
 export const statoIniziale = (): Stato => ({
-  versione: 8,
+  versione: 9,
   stile: 'a',
   vista: 'cliente',
   sezione: 'oggi',
@@ -114,6 +116,7 @@ export const statoIniziale = (): Stato => ({
   gruppo: [],
   combo: comboIniziale(),
   tabDaniela: 'oggi',
+  cliente: null,
   guida: 0,
 })
 
@@ -158,6 +161,7 @@ export type Azione =
   | { tipo: 'comboConferma' }
   | { tipo: 'comboAnnulla' }
   | { tipo: 'tabDaniela'; tab: TabDaniela }
+  | { tipo: 'cliente'; nome: string | null }
   | { tipo: 'guida'; passo: number | null }
 
 export function riduci(s: Stato, a: Azione): Stato {
@@ -333,10 +337,13 @@ export function riduci(s: Stato, a: Azione): Stato {
       // Le scelte restano, così si può correggere e inviare di nuovo.
       return { ...s, combo: { ...s.combo, stato: null } }
     case 'tabDaniela':
-      return { ...s, tabDaniela: a.tab }
+      // Toccare Clienti riporta sempre all'elenco.
+      return { ...s, tabDaniela: a.tab, cliente: a.tab === 'clienti' ? null : s.cliente }
+    case 'cliente':
+      return { ...s, tabDaniela: 'clienti', cliente: a.nome }
     case 'guida':
       if (a.passo === null) return { ...s, guida: null }
-      return GUIDA[a.passo] ? { ...s, guida: a.passo, tabDaniela: GUIDA[a.passo].tab } : s
+      return GUIDA[a.passo] ? { ...s, guida: a.passo, tabDaniela: GUIDA[a.passo].tab, cliente: GUIDA[a.passo].cliente ?? null } : s
     case 'journal':
       return { ...s, journal: { ...s.journal, [a.ricetta]: a.testo } }
     case 'accetta': {

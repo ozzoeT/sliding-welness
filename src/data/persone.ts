@@ -82,3 +82,38 @@ export const AGENDA_OGGI = [
   { ora: '18:30', nome: 'Nadia', cosa: 'Reformer 1:1' },
   { ora: '19:30', nome: 'Irene', cosa: 'Reformer 1:1' },
 ]
+
+/** Profili di esempio degli altri clienti. Solo Giulia è collegata alla vista trainee. */
+export interface Profilo {
+  nome: string
+  percorso: string
+  righe: string[]
+  /** Perché guardarla per prima; assente se non c'è nulla da fare. */
+  avviso?: string
+}
+
+export const ALTRI_CLIENTI: Profilo[] = [
+  {
+    nome: 'Carla',
+    percorso: 'Reformer 1:1',
+    righe: ['Ha ancora 1 lezione, scade tra 6 giorni.', 'Ultima lezione 4 giorni fa.'],
+    avviso: 'La sua lezione scade tra 6 giorni',
+  },
+  {
+    nome: 'Marta',
+    percorso: 'Reformer 1:1',
+    righe: ['Ha ancora 2 lezioni da usare.', 'Non fa un check-in da 9 giorni.'],
+    avviso: 'Manca da 9 giorni',
+  },
+  {
+    nome: 'Paolo',
+    percorso: 'Percorso da 4 lezioni, finito',
+    righe: ['Non ha rinnovato.', 'Ultima lezione 21 giorni fa.'],
+    avviso: 'Percorso finito, da ricontattare',
+  },
+  { nome: 'Elena', percorso: 'Reformer 1:1', righe: ['3 lezioni fatte su 8.', 'Ha seguito la scheda a casa ieri.'] },
+  { nome: 'Irene', percorso: 'Reformer 1:1', righe: ['6 lezioni fatte su 8.'] },
+  { nome: 'Luca', percorso: 'Reformer 1:1', righe: ['1 lezione fatta su 4.', 'Oggi è la sua seconda volta sul Reformer.'] },
+  { nome: 'Nadia', percorso: 'Reformer 1:1', righe: ['5 lezioni fatte su 12.'] },
+  { nome: 'Sara', percorso: 'Educazione alimentare', righe: ['Secondo incontro oggi.', 'Sta provando la spesa con la lista.'] },
+]
