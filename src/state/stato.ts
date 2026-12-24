@@ -1,4 +1,5 @@
 import { AREE } from '../data/bussola'
+import { ATTIVITA } from '../data/combo'
 import { DOMANDE, GESTI, type Gesto } from '../data/checkin'
 import { lezioniGruppo, NOMI_FORMULE, POSTI_GRUPPO } from '../data/formule'
 import { giriDi, type Percezione, type Versione } from '../data/esercizi'
@@ -13,6 +14,7 @@ import {
   type SessioneCasa,
   type VoceDiario,
 } from '../data/persone'
+import { comboIniziale, comboPronta, type CampiBenessere, type CampiSala, type Combo } from './combo'
 
 export type Stile = 'a' | 'b' | 'c'
 export type Vista = 'cliente' | 'daniela'
@@ -45,7 +47,7 @@ export interface PostoLibero {
 }
 
 export interface Stato {
-  versione: 6
+  versione: 7
   stile: Stile
   /** Vista mostrata sotto i 1000 px. Sopra, cliente e Daniela sono affiancati. */
   vista: Vista
@@ -77,10 +79,12 @@ export interface Stato {
   formule: string[]
   /** Lezioni di Reformer in piccolo gruppo in cui ha chiesto un posto. */
   gruppo: string[]
+  /** Work & Wellness: sala, attività e doccia in una sola richiesta. */
+  combo: Combo
 }
 
 export const statoIniziale = (): Stato => ({
-  versione: 6,
+  versione: 7,
   stile: 'a',
   vista: 'cliente',
   sezione: 'oggi',
@@ -104,6 +108,7 @@ export const statoIniziale = (): Stato => ({
   bussola: bussolaIniziale(),
   formule: [],
   gruppo: [],
+  combo: comboIniziale(),
 })
 
 export type Azione =
@@ -141,6 +146,11 @@ export type Azione =
   | { tipo: 'bussolaChiudi' }
   | { tipo: 'chiediFormula'; formula: string }
   | { tipo: 'gruppo'; lezione: string }
+  | { tipo: 'combo'; campi: CampiSala & CampiBenessere }
+  | { tipo: 'comboAttivita'; attivita: string }
+  | { tipo: 'comboInvia' }
+  | { tipo: 'comboConferma' }
+  | { tipo: 'comboAnnulla' }
 
 export function riduci(s: Stato, a: Azione): Stato {
   switch (a.tipo) {
@@ -298,6 +308,22 @@ export function riduci(s: Stato, a: Azione): Stato {
       if (!l || l.iscritti.length >= POSTI_GRUPPO) return s
       return { ...s, gruppo: [...s.gruppo, a.lezione] }
     }
+    case 'combo':
+      // Una richiesta già inviata non cambia sotto gli occhi di Daniela: prima si annulla.
+      return s.combo.stato ? s : { ...s, combo: { ...s.combo, ...a.campi } }
+    case 'comboAttivita': {
+      const c = s.combo
+      if (c.stato || !ATTIVITA.some((x) => x.id === a.attivita)) return s
+      const attivita = c.attivita.includes(a.attivita) ? c.attivita.filter((x) => x !== a.attivita) : [...c.attivita, a.attivita]
+      return { ...s, combo: { ...c, attivita } }
+    }
+    case 'comboInvia':
+      return s.combo.stato || !comboPronta(s.combo) ? s : { ...s, combo: { ...s.combo, stato: 'richiesta' } }
+    case 'comboConferma':
+      return s.combo.stato === 'richiesta' ? { ...s, combo: { ...s.combo, stato: 'confermata' } } : s
+    case 'comboAnnulla':
+      // Le scelte restano, così si può correggere e inviare di nuovo.
+      return { ...s, combo: { ...s.combo, stato: null } }
     case 'journal':
       return { ...s, journal: { ...s.journal, [a.ricetta]: a.testo } }
     case 'accetta': {

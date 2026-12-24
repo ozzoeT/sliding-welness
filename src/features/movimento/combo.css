@@ -1,0 +1,78 @@
+.torna {
+  justify-self: start;
+}
+.largo {
+  width: 100%;
+}
+.go:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.scelta {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.scelta.tre {
+  grid-template-columns: repeat(3, 1fr);
+}
+.scelta.due {
+  grid-template-columns: repeat(2, 1fr);
+}
+.scelta legend {
+  font-weight: 600;
+  margin-bottom: 8px;
+  padding: 0;
+}
+.scelta label {
+  position: relative;
+  cursor: pointer;
+}
+.scelta input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.scelta label > span {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-height: 48px;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: min(var(--rad), 12px);
+  padding: 10px 12px;
+  line-height: 1.35;
+}
+.scelta input:checked + span {
+  border-color: var(--accent);
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.scelta input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.riepilogo-combo {
+  margin: 0;
+}
+.riepilogo-combo > div {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.riepilogo-combo dt {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--accent);
+}
+.riepilogo-combo dd {
+  margin: 2px 0 0;
+  display: grid;
+  gap: 2px;
+}

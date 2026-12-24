@@ -1,6 +1,7 @@
 import { lezioniGruppo, NOMI_FORMULE, POSTI_GRUPPO } from '../../data/formule'
 import { prossimiOrari, PERCORSO } from '../../data/orari'
 import { AGENDA_OGGI, CLIENTE, DA_RISENTIRE } from '../../data/persone'
+import { riepilogoCombo } from '../../state/combo'
 import { riepilogoLezione } from '../../state/daniela'
 import { bussolaPerDaniela, postiOccupati } from '../../state/stato'
 import { useStore } from '../../state/store'
@@ -17,6 +18,8 @@ export function Studio() {
   const attesa = s.prenotazioni.filter((p) => p.stato === 'richiesta')
   const confermate = s.prenotazioni.filter((p) => p.stato === 'confermata')
   const bussola = bussolaPerDaniela(s)
+  const combo = s.combo.stato ? riepilogoCombo(s.combo) : null
+  const comboAttesa = s.combo.stato === 'richiesta' ? combo : null
   const gruppi = lezioniGruppo().filter((l) => s.gruppo.includes(l.id))
 
   return (
@@ -32,7 +35,7 @@ export function Studio() {
             <span>lezioni oggi</span>
           </div>
           <div>
-            <b>{attesa.length}</b>
+            <b>{attesa.length + Number(!!comboAttesa)}</b>
             <span>da confermare</span>
           </div>
           <div>
@@ -66,6 +69,12 @@ export function Studio() {
                 <span className="tag">Confermata</span> {etichetta(p.orario)}
               </p>
             ))}
+            {combo && s.combo.stato === 'confermata' && (
+              <p className="riga">
+                <span className="tag">Work &amp; Wellness confermato</span> {combo.giorno}: {combo.sala}, {combo.attivita.join(', ')}
+                {combo.doccia && ', doccia'}
+              </p>
+            )}
           </div>
 
           <Grafico />
@@ -75,7 +84,7 @@ export function Studio() {
         </div>
 
         <div className="colonna">
-          {(attesa.length > 0 || s.sessione0 || s.formule.length > 0 || gruppi.length > 0) && (
+          {(attesa.length > 0 || comboAttesa || s.sessione0 || s.formule.length > 0 || gruppi.length > 0) && (
             <div>
               <h3 style={{ fontSize: 21 }}>Da confermare</h3>
               <ul className="lista-righe">
@@ -89,6 +98,28 @@ export function Studio() {
                     </button>
                   </li>
                 ))}
+                {comboAttesa && (
+                  <li className="con-bussola">
+                    <span>
+                      <span className="tag">Work &amp; Wellness</span> {CLIENTE.nome}, {comboAttesa.giorno}
+                    </span>
+                    <button className="go" aria-label="Conferma la combo" onClick={() => fai({ tipo: 'comboConferma' })}>
+                      Conferma
+                    </button>
+                    <dl className="bussola-daniela" aria-label={`Combo di ${CLIENTE.nome}`}>
+                      <dt>Sala</dt>
+                      <dd>
+                        {comboAttesa.sala}. {comboAttesa.dettagli}. {comboAttesa.prezzo}
+                      </dd>
+                      <dt>Attività</dt>
+                      <dd>
+                        {comboAttesa.attivita.join(', ')}. {comboAttesa.momento}
+                      </dd>
+                      <dt>Doccia</dt>
+                      <dd>{comboAttesa.doccia ? 'Sì, con asciugamano' : 'No'}</dd>
+                    </dl>
+                  </li>
+                )}
                 {gruppi.map((l) => (
                   <li key={l.id}>
                     <span>

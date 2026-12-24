@@ -1,9 +1,10 @@
-import { useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { ESERCIZI, VERSIONI, minuti } from '../../data/esercizi'
 import { PERCORSO, prossimiOrari } from '../../data/orari'
 import { daPrenotare, sessioneDiOggi } from '../../state/stato'
 import { useStore } from '../../state/store'
 import { Miniatura } from '../../ui/Figura'
+import { Combo } from './Combo'
 import { Formule } from './Formule'
 import { Player } from './Player'
 import './movimento.css'
@@ -11,7 +12,17 @@ import './movimento.css'
 export function Movimento({ telefono }: { telefono: RefObject<HTMLElement | null> }) {
   const { s, fai } = useStore()
   const [lettore, setLettore] = useState<null | { live: boolean }>(null)
+  const [combo, setCombo] = useState(false)
+  const apriCombo = useRef<HTMLButtonElement>(null)
+  const primo = useRef(true)
   const ritorno = useRef<HTMLButtonElement | null>(null)
+
+  // Chiudendo la combo, il focus torna sul pulsante che l'ha aperta.
+  useEffect(() => {
+    if (primo.current) primo.current = false
+    else if (!combo) apriCombo.current?.focus()
+  }, [combo])
+
   const orari = prossimiOrari()
   const oggi = sessioneDiOggi(s)
   const versione = VERSIONI.find((v) => v.id === s.versioneScheda)!
@@ -24,6 +35,8 @@ export function Movimento({ telefono }: { telefono: RefObject<HTMLElement | null
     setLettore({ live })
     telefono.current?.scrollIntoView({ block: 'start' })
   }
+
+  if (combo) return <Combo chiudi={() => setCombo(false)} />
 
   return (
     <>
@@ -149,6 +162,19 @@ export function Movimento({ telefono }: { telefono: RefObject<HTMLElement | null
         </ul>
       </div>
       <Formule />
+
+      <div className="note">
+        <h3>Work &amp; Wellness</h3>
+        <p style={{ margin: '6px 0 10px' }}>
+          Prenoti per lavorare. Aggiungi un momento per te: sala, attività e doccia in una sola richiesta.
+        </p>
+        <div className="row">
+          <button ref={apriCombo} className="alt" onClick={() => setCombo(true)}>
+            {s.combo.stato ? 'Vedi la tua combo' : 'Componi la tua combo'}
+          </button>
+          {s.combo.stato && <span className="tag">{s.combo.stato === 'confermata' ? 'Confermata' : 'Richiesta inviata'}</span>}
+        </div>
+      </div>
 
       <div className="note">
         <h3>Vuoi cambiare direzione?</h3>
