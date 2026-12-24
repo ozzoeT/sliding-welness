@@ -13,6 +13,7 @@ const passi: { nome: string; risposte: string[]; poi?: string }[] = [
   { nome: '3-gesto', risposte: ['In tensione', 'Rallentare', '2 minuti'] },
   { nome: '4-diario', risposte: ['In tensione', 'Rallentare', '2 minuti'], poi: 'Diario' },
   { nome: '5-movimento', risposte: [], poi: 'Movimento' },
+  { nome: '6-tavola', risposte: [], poi: 'Tavola' },
 ]
 
 for (const width of [390, 1200]) {

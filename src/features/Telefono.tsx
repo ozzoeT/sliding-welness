@@ -5,6 +5,7 @@ import { useStore } from '../state/store'
 import { Porta } from '../ui/porta/Porta'
 import { Diario } from './diario/Diario'
 import { Movimento } from './movimento/Movimento'
+import { Tavola } from './tavola/Tavola'
 import { Oggi } from './oggi/Oggi'
 import { aperturaRespiro, useRespiro } from './oggi/useRespiro'
 
@@ -55,6 +56,8 @@ export function Telefono() {
           />
         ) : s.sezione === 'movimento' ? (
           <Movimento telefono={telefono} />
+        ) : s.sezione === 'tavola' ? (
+          <Tavola />
         ) : s.sezione === 'diario' ? (
           <Diario />
         ) : (

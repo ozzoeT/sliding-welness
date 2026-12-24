@@ -30,7 +30,7 @@ export interface PostoLibero {
 }
 
 export interface Stato {
-  versione: 3
+  versione: 4
   stile: Stile
   /** Vista mostrata sotto i 1000 px. Sopra, cliente e Daniela sono affiancati. */
   vista: Vista
@@ -52,10 +52,15 @@ export interface Stato {
   autoProposta: boolean
   postiLiberi: PostoLibero[]
   riempiti: { nome: string; etichetta: string }[]
+  /** Tavola: dosi scelte per ricetta, ricette nella spesa, voci già prese, appunti personali. */
+  dosi: Record<string, number>
+  spesa: string[]
+  presi: string[]
+  journal: Record<string, string>
 }
 
 export const statoIniziale = (): Stato => ({
-  versione: 3,
+  versione: 4,
   stile: 'a',
   vista: 'cliente',
   sezione: 'oggi',
@@ -72,6 +77,10 @@ export const statoIniziale = (): Stato => ({
   autoProposta: true,
   postiLiberi: POSTI_INIZIALI.map((p) => ({ ...p, propostoA: 1 })),
   riempiti: [],
+  dosi: {},
+  spesa: [],
+  presi: [],
+  journal: {},
 })
 
 export type Azione =
@@ -96,6 +105,10 @@ export type Azione =
   | { tipo: 'autoProposta' }
   | { tipo: 'proponi'; posto: string }
   | { tipo: 'accetta'; posto: string }
+  | { tipo: 'dosi'; ricetta: string; n: number }
+  | { tipo: 'spesa'; ricetta: string }
+  | { tipo: 'preso'; chiave: string }
+  | { tipo: 'journal'; ricetta: string; testo: string }
 
 export function riduci(s: Stato, a: Azione): Stato {
   switch (a.tipo) {
@@ -202,6 +215,18 @@ export function riduci(s: Stato, a: Azione): Stato {
         postiLiberi: s.postiLiberi.map((p) => (p.id === a.posto ? { ...p, propostoA: Math.min(p.propostoA + 1, n) } : p)),
       }
     }
+    case 'dosi':
+      return { ...s, dosi: { ...s.dosi, [a.ricetta]: Math.min(8, Math.max(1, Math.round(a.n))) } }
+    case 'spesa': {
+      const dentro = s.spesa.includes(a.ricetta)
+      const spesa = dentro ? s.spesa.filter((x) => x !== a.ricetta) : [...s.spesa, a.ricetta]
+      // Lista vuota: si riparte senza spunte.
+      return { ...s, spesa, presi: spesa.length ? s.presi : [] }
+    }
+    case 'preso':
+      return { ...s, presi: s.presi.includes(a.chiave) ? s.presi.filter((x) => x !== a.chiave) : [...s.presi, a.chiave] }
+    case 'journal':
+      return { ...s, journal: { ...s.journal, [a.ricetta]: a.testo } }
     case 'accetta': {
       const posto = s.postiLiberi.find((p) => p.id === a.posto)
       const c = posto && candidateLibere(s.riempiti.map((r) => r.nome))[posto.propostoA - 1]
