@@ -7,10 +7,11 @@ import { resolve } from 'node:path'
 const PROTOTIPO = pathToFileURL(resolve('prototipo/index.html')).href
 const DIR = 'tests/e2e/__screens__'
 
-const passi: { nome: string; risposte: string[] }[] = [
+const passi: { nome: string; risposte: string[]; poi?: string }[] = [
   { nome: '1-inizio', risposte: [] },
   { nome: '2-seconda', risposte: ['In tensione'] },
   { nome: '3-gesto', risposte: ['In tensione', 'Rallentare', '2 minuti'] },
+  { nome: '4-diario', risposte: ['In tensione', 'Rallentare', '2 minuti'], poi: 'Diario' },
 ]
 
 for (const width of [390, 1200]) {
@@ -27,6 +28,7 @@ for (const width of [390, 1200]) {
         await page.evaluate(() => document.fonts.ready)
         const t = page.locator('section[aria-label="App cliente"]')
         for (const r of p.risposte) await t.getByRole('button', { name: r, exact: true }).click()
+        if (p.poi) await t.getByRole('button', { name: p.poi, exact: true }).click()
         await page.waitForTimeout(1400)
         await page.screenshot({ path: `${DIR}/${width}-${p.nome}-${chi}.png` })
       }

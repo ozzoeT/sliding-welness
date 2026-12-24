@@ -10,6 +10,12 @@ export interface VoceDiario {
   testo: string
 }
 
+/**
+ * Come è arrivata Giulia nei 6 giorni prima di oggi, dal più lontano a ieri.
+ * Indice della prima domanda del check-in; null = nessun check-in quel giorno.
+ */
+export const SETTIMANA_ESEMPIO: (number | null)[] = [2, 1, null, 0, 2, 2]
+
 export const DIARIO_INIZIALE: VoceDiario[] = [
   { giorniFa: 1, testo: 'Quattro respiri' },
   { giorniFa: 3, testo: 'Lezione Reformer con Daniela' },

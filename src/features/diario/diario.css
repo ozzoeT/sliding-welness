@@ -1,0 +1,47 @@
+.settimana {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  text-align: center;
+  font-size: 14px;
+}
+/* Una porta in miniatura: le ante si restringono quando il giorno è andato bene. */
+.porticina {
+  height: 58px;
+  display: flex;
+  justify-content: space-between;
+  background: var(--sun);
+  margin-bottom: 6px;
+  border: 2px solid var(--deep);
+}
+.porticina i {
+  background: var(--glass);
+  border: 1px solid var(--deep);
+}
+.porticina.vuota {
+  background: none;
+  border: 1px dashed var(--line);
+}
+.tre-righe p {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.tre-righe b {
+  display: block;
+}
+.separa {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.diario {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.diario li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}

@@ -3,6 +3,7 @@ import { APERTURA_CHECKIN } from '../data/checkin'
 import { checkInCompleto, type Scheda } from '../state/stato'
 import { useStore } from '../state/store'
 import { Porta } from '../ui/porta/Porta'
+import { Diario } from './diario/Diario'
 import { Oggi } from './oggi/Oggi'
 import { aperturaRespiro, useRespiro } from './oggi/useRespiro'
 
@@ -50,6 +51,8 @@ export function Telefono() {
             }}
             fermaRespiro={ferma}
           />
+        ) : s.scheda === 'diario' ? (
+          <Diario />
         ) : (
           <InArrivo nome={SCHEDE.find((x) => x.id === s.scheda)!.nome} />
         )}
