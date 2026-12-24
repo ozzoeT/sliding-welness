@@ -1,0 +1,35 @@
+import { test } from '@playwright/test'
+import { pathToFileURL } from 'node:url'
+import { resolve } from 'node:path'
+
+// Screenshot affiancati di app e prototipo, da confrontare a occhio.
+// Si lancia con: npx playwright test schermate --grep @schermate
+const PROTOTIPO = pathToFileURL(resolve('prototipo/index.html')).href
+const DIR = 'tests/e2e/__screens__'
+
+const passi: { nome: string; risposte: string[] }[] = [
+  { nome: '1-inizio', risposte: [] },
+  { nome: '2-seconda', risposte: ['In tensione'] },
+  { nome: '3-gesto', risposte: ['In tensione', 'Rallentare', '2 minuti'] },
+]
+
+for (const width of [390, 1200]) {
+  for (const p of passi) {
+    test(`${p.nome} a ${width} px @schermate`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      for (const [chi, url] of [
+        ['app', './'],
+        ['prototipo', PROTOTIPO],
+      ] as const) {
+        await page.goto(url)
+        await page.evaluate(() => localStorage.clear())
+        await page.reload()
+        await page.evaluate(() => document.fonts.ready)
+        const t = page.locator('section[aria-label="App cliente"]')
+        for (const r of p.risposte) await t.getByRole('button', { name: r, exact: true }).click()
+        await page.waitForTimeout(1400)
+        await page.screenshot({ path: `${DIR}/${width}-${p.nome}-${chi}.png` })
+      }
+    })
+  }
+}

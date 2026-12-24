@@ -1,0 +1,13 @@
+node_modules
+dist
+test-results
+playwright-report
+tests/e2e/__screens__
+*.local
+.DS_Store
+*.tsbuildinfo
+
+# Materiale interno, non pubblico
+docs/
+CLAUDE.md
+PROMPT-INIZIALE.md

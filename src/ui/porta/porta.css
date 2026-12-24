@@ -1,0 +1,59 @@
+.scena {
+  position: relative;
+  height: 270px;
+  overflow: hidden;
+  background: var(--sky1);
+  transition: height 0.8s;
+  flex: none;
+}
+.scena.alta {
+  height: 430px;
+}
+.scena[hidden] {
+  display: none;
+}
+.scena > svg,
+.scena canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Con WebGL il vetro è nel canvas; senza, restano scena SVG e ante in CSS. */
+.scena.gl > svg,
+.scena.gl .anta {
+  display: none;
+}
+.anta {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: var(--deep);
+  padding: 7px;
+}
+.anta i {
+  display: block;
+  height: 100%;
+  background: var(--glass);
+  opacity: 0.92;
+}
+.anta b {
+  position: absolute;
+  top: 44%;
+  height: 58px;
+  width: 3px;
+  background: var(--sun);
+}
+.anta.sx {
+  left: 0;
+}
+.anta.dx {
+  right: 0;
+}
+.anta.sx b {
+  right: 2px;
+}
+.anta.dx b {
+  left: 2px;
+}
