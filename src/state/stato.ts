@@ -1,5 +1,6 @@
 import { AREE } from '../data/bussola'
 import { DOMANDE, GESTI, type Gesto } from '../data/checkin'
+import { lezioniGruppo, NOMI_FORMULE, POSTI_GRUPPO } from '../data/formule'
 import { giriDi, type Percezione, type Versione } from '../data/esercizi'
 import { PERCORSO } from '../data/orari'
 import { candidateLibere } from './posti'
@@ -44,7 +45,7 @@ export interface PostoLibero {
 }
 
 export interface Stato {
-  versione: 5
+  versione: 6
   stile: Stile
   /** Vista mostrata sotto i 1000 px. Sopra, cliente e Daniela sono affiancati. */
   vista: Vista
@@ -72,10 +73,14 @@ export interface Stato {
   presi: string[]
   journal: Record<string, string>
   bussola: Bussola
+  /** Formule su cui la persona ha chiesto informazioni a Daniela. */
+  formule: string[]
+  /** Lezioni di Reformer in piccolo gruppo in cui ha chiesto un posto. */
+  gruppo: string[]
 }
 
 export const statoIniziale = (): Stato => ({
-  versione: 5,
+  versione: 6,
   stile: 'a',
   vista: 'cliente',
   sezione: 'oggi',
@@ -97,6 +102,8 @@ export const statoIniziale = (): Stato => ({
   presi: [],
   journal: {},
   bussola: bussolaIniziale(),
+  formule: [],
+  gruppo: [],
 })
 
 export type Azione =
@@ -132,6 +139,8 @@ export type Azione =
   | { tipo: 'bussolaRicomincia' }
   | { tipo: 'bussolaApri' }
   | { tipo: 'bussolaChiudi' }
+  | { tipo: 'chiediFormula'; formula: string }
+  | { tipo: 'gruppo'; lezione: string }
 
 export function riduci(s: Stato, a: Azione): Stato {
   switch (a.tipo) {
@@ -277,6 +286,18 @@ export function riduci(s: Stato, a: Azione): Stato {
       return { ...s, bussola: { ...s.bussola, aperta: true, passo: s.bussola.completata ? 3 : 0 } }
     case 'bussolaChiudi':
       return { ...s, bussola: { ...s.bussola, aperta: false } }
+    case 'chiediFormula': {
+      if (!(a.formula in NOMI_FORMULE)) return s
+      const dentro = s.formule.includes(a.formula)
+      return { ...s, formule: dentro ? s.formule.filter((x) => x !== a.formula) : [...s.formule, a.formula] }
+    }
+    case 'gruppo': {
+      if (s.gruppo.includes(a.lezione)) return { ...s, gruppo: s.gruppo.filter((x) => x !== a.lezione) }
+      const l = lezioniGruppo().find((x) => x.id === a.lezione)
+      // Massimo tre persone: a lezione piena la richiesta non parte.
+      if (!l || l.iscritti.length >= POSTI_GRUPPO) return s
+      return { ...s, gruppo: [...s.gruppo, a.lezione] }
+    }
     case 'journal':
       return { ...s, journal: { ...s.journal, [a.ricetta]: a.testo } }
     case 'accetta': {
@@ -333,3 +354,7 @@ export function sintesiBussola(s: Stato) {
 }
 
 export const bussolaPerDaniela = (s: Stato) => (s.sessione0 ? sintesiBussola(s) : null)
+
+/** Posti occupati in una lezione di gruppo, contando la richiesta della persona. */
+export const postiOccupati = (s: Stato, l: { id: string; iscritti: string[] }) =>
+  l.iscritti.length + Number(s.gruppo.includes(l.id))

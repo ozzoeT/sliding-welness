@@ -1,7 +1,8 @@
+import { lezioniGruppo, NOMI_FORMULE, POSTI_GRUPPO } from '../../data/formule'
 import { prossimiOrari, PERCORSO } from '../../data/orari'
 import { AGENDA_OGGI, CLIENTE, DA_RISENTIRE } from '../../data/persone'
 import { riepilogoLezione } from '../../state/daniela'
-import { bussolaPerDaniela } from '../../state/stato'
+import { bussolaPerDaniela, postiOccupati } from '../../state/stato'
 import { useStore } from '../../state/store'
 import { Grafico } from './Grafico'
 import { Messaggio } from './Messaggio'
@@ -16,6 +17,7 @@ export function Studio() {
   const attesa = s.prenotazioni.filter((p) => p.stato === 'richiesta')
   const confermate = s.prenotazioni.filter((p) => p.stato === 'confermata')
   const bussola = bussolaPerDaniela(s)
+  const gruppi = lezioniGruppo().filter((l) => s.gruppo.includes(l.id))
 
   return (
     <section className="app studio" aria-label="Vista di Daniela">
@@ -73,7 +75,7 @@ export function Studio() {
         </div>
 
         <div className="colonna">
-          {(attesa.length > 0 || s.sessione0) && (
+          {(attesa.length > 0 || s.sessione0 || s.formule.length > 0 || gruppi.length > 0) && (
             <div>
               <h3 style={{ fontSize: 21 }}>Da confermare</h3>
               <ul className="lista-righe">
@@ -85,6 +87,24 @@ export function Studio() {
                     <button className="go" onClick={() => fai({ tipo: 'conferma', orario: p.orario })}>
                       Conferma
                     </button>
+                  </li>
+                ))}
+                {gruppi.map((l) => (
+                  <li key={l.id}>
+                    <span>
+                      <span className="tag">Reformer in piccolo gruppo</span> {CLIENTE.nome}, {l.etichetta}
+                      <br />
+                      <span className="sm">
+                        Con {l.iscritti.join(', ')}: {postiOccupati(s, l)} posti su {POSTI_GRUPPO}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+                {s.formule.map((f) => (
+                  <li key={f}>
+                    <span>
+                      <span className="tag">{NOMI_FORMULE[f]}</span> {CLIENTE.nome} chiede informazioni
+                    </span>
                   </li>
                 ))}
                 {s.sessione0 && (

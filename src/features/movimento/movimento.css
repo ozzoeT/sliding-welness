@@ -175,3 +175,109 @@
   font: var(--fw) 56px/1 var(--fh);
   font-variant-numeric: tabular-nums;
 }
+
+/* Formule */
+.formule {
+  display: grid;
+  gap: 14px;
+}
+.lista-formule,
+.gruppi {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lista-formule > li {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.riga-formula,
+.gruppi li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.riga-formula > span:first-child,
+.gruppi li > span {
+  display: grid;
+  gap: 2px;
+}
+.riga-formula button,
+.gruppi button {
+  flex: none;
+}
+.gruppi {
+  margin-top: 8px;
+  display: grid;
+  gap: 8px;
+}
+.gruppi li {
+  background: var(--tint);
+  border-radius: min(var(--rad), 12px);
+  padding: 8px 10px;
+}
+.posti {
+  display: flex;
+  gap: 4px;
+  margin: 4px 0 2px;
+}
+.posti i {
+  width: 18px;
+  height: 10px;
+  border-radius: var(--rad);
+  border: 1px solid var(--accent);
+}
+.posti .f {
+  background: var(--deep);
+  border-color: var(--deep);
+}
+.posti .r {
+  background: var(--accent);
+}
+.akuis {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.akuis summary {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+  position: relative;
+  padding-right: 28px;
+}
+.akuis summary::-webkit-details-marker {
+  display: none;
+}
+.akuis summary::after {
+  content: '+';
+  position: absolute;
+  right: 4px;
+  top: 0;
+  font-size: 22px;
+  color: var(--accent);
+}
+.akuis[open] summary::after {
+  content: '−';
+}
+.akuis summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.akuis dl {
+  margin: 10px 0;
+  display: grid;
+  gap: 8px;
+}
+.akuis dt {
+  font-weight: 600;
+}
+.akuis dd {
+  margin: 0;
+}
+.akuis > p {
+  margin: 0 0 10px;
+}

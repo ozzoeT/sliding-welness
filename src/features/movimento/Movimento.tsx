@@ -4,6 +4,7 @@ import { PERCORSO, prossimiOrari } from '../../data/orari'
 import { daPrenotare, sessioneDiOggi } from '../../state/stato'
 import { useStore } from '../../state/store'
 import { Miniatura } from '../../ui/Figura'
+import { Formule } from './Formule'
 import { Player } from './Player'
 import './movimento.css'
 
@@ -147,6 +148,8 @@ export function Movimento({ telefono }: { telefono: RefObject<HTMLElement | null
           })}
         </ul>
       </div>
+      <Formule />
+
       <div className="note">
         <h3>Vuoi cambiare direzione?</h3>
         {s.bussola.completata ? (
