@@ -11,8 +11,8 @@ export function RicettaViva({ ricetta: r, chiudi }: { ricetta: Ricetta; chiudi: 
   const inSpesa = s.spesa.includes(r.id)
 
   useEffect(() => {
-    titolo.current?.closest('.telefono')?.scrollIntoView({ block: 'start' })
-    titolo.current?.focus()
+    titolo.current?.closest('.schermo')?.scrollTo(0, 0)
+    titolo.current?.focus({ preventScroll: true })
   }, [])
 
   return (

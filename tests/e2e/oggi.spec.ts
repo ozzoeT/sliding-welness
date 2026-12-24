@@ -7,7 +7,6 @@ test.beforeEach(async ({ page }) => {
   await page.goto('./')
   await page.evaluate(() => localStorage.clear())
   await page.reload()
-  await page.getByRole('button', { name: 'Salta per ora' }).click()
 })
 
 test('check-in da tastiera: il focus segue le domande fino al gesto', async ({ page }) => {
@@ -43,9 +42,8 @@ test('lo stato resta dopo il ricaricamento e si azzera con «Ricomincia la demo�
   await telefono(page).getByRole('button', { name: 'Senza energie' }).click()
   await page.reload()
   await expect(telefono(page).getByRole('heading', { name: 'Di cosa hai bisogno davvero?' })).toBeVisible()
+  await page.getByRole('button', { name: 'Demo', exact: true }).click()
   await page.getByRole('button', { name: 'Ricomincia la demo' }).click()
-  await expect(telefono(page).getByRole('heading', { name: 'Una bussola, non un test.' })).toBeVisible()
-  await telefono(page).getByRole('button', { name: 'Salta per ora' }).click()
   await expect(telefono(page).getByRole('heading', { name: 'Come arrivi, adesso?' })).toBeVisible()
 })
 
@@ -73,7 +71,7 @@ test('cambiare schermata interrompe il respiro', async ({ page }) => {
   for (const r of ['In tensione', 'Rallentare', '2 minuti']) await t.getByRole('button', { name: r }).click()
   await t.getByRole('button', { name: 'Inizia il respiro' }).click()
   await t.getByRole('button', { name: 'Diario' }).click()
-  await t.getByRole('button', { name: 'Oggi' }).click()
+  await t.getByRole('button', { name: 'Home' }).click()
   await expect(t.getByRole('button', { name: 'Inizia il respiro' })).toBeVisible()
 })
 
@@ -81,7 +79,7 @@ for (const width of [360, 390, 1200]) {
   test(`nessuno scorrimento orizzontale a ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     for (const r of ['In tensione', 'Rallentare', '2 minuti']) await telefono(page).getByRole('button', { name: r }).click()
-    const largo = await page.evaluate(() => document.documentElement.scrollWidth)
+    const largo = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, ...[...document.querySelectorAll('.schermo')].map((e) => (e.scrollWidth > e.clientWidth ? 9999 : 0))))
     expect(largo).toBeLessThanOrEqual(width)
   })
 }
@@ -116,10 +114,24 @@ test('con movimento ridotto la porta arriva subito alla posizione', async ({ bro
     HTMLCanvasElement.prototype.getContext = () => null
   })
   await page.goto('./')
-  await telefono(page).getByRole('button', { name: 'Salta per ora' }).click()
   for (const r of ['In tensione', 'Rallentare', '2 minuti']) await telefono(page).getByRole('button', { name: r }).click()
   // Senza animazione l'anta è già fuori: spostata del 94% della sua larghezza.
   const sposta = await page.locator('.anta.sx').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41 / el.clientWidth)
   expect(sposta).toBeCloseTo(-0.94, 2)
   await ctx.close()
+})
+
+test('la Home porta a scheda, lezione e bussola, e la barra dei tab resta in vista', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const t = telefono(page)
+  await expect(t.getByRole('navigation', { name: 'Sezioni' }).getByRole('button')).toHaveCount(5)
+  await t.getByRole('button', { name: /La prossima lezione/ }).scrollIntoViewIfNeeded()
+  await expect(t.getByRole('navigation')).toBeInViewport({ ratio: 1 })
+  await t.getByRole('button', { name: /La prossima lezione/ }).click()
+  await t.locator('.orari li').first().getByRole('button', { name: 'Prenota' }).click()
+  await t.getByRole('button', { name: 'Home' }).click()
+  await expect(t.getByRole('button', { name: /La prossima lezione.*In attesa di conferma/ })).toBeVisible()
+  await t.getByRole('button', { name: /La tua bussola/ }).click()
+  await t.getByRole('button', { name: 'Non ora' }).click()
+  await expect(t.getByRole('heading', { name: 'Come arrivi, adesso?' })).toBeFocused()
 })

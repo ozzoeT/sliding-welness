@@ -13,8 +13,10 @@ describe('bussola', () => {
     }
   })
 
-  it('al primo accesso è aperta; non si arriva alla sintesi senza tre elementi', () => {
+  it('all’inizio è chiusa, si apre su invito; non si arriva alla sintesi senza tre elementi', () => {
     let s = statoIniziale()
+    expect(s.bussola.aperta).toBe(false)
+    s = fa(s, { tipo: 'bussolaApri' })
     expect(s.bussola.aperta).toBe(true)
     s = fa(s, { tipo: 'bussolaPasso', passo: 2 })
     expect(s.bussola.passo).toBe(0)

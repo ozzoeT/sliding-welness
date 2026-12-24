@@ -1,4 +1,5 @@
-import { useLayoutEffect } from 'react'
+import { Popover } from '@base-ui/react/popover'
+import { useLayoutEffect, useState } from 'react'
 import type { Stile } from './state/stato'
 import { useStore } from './state/store'
 import { Telefono } from './features/Telefono'
@@ -11,8 +12,14 @@ const STILI: { id: Stile; nome: string; campione: string }[] = [
 ]
 
 const PERCHE: [string, string][] = [
-  ['Il metodo CAP: Consapevolezza, Autenticità, Presenza', 'Tre domande al mattino. A ogni risposta la porta si apre un po’ di più.'],
-  ['Il voucher Wellness generato a fine articolo e inviato a Daniela', 'Un tocco per condividere, solo se la persona lo sceglie.'],
+  [
+    'Il metodo CAP: Consapevolezza, Autenticità, Presenza',
+    'Tre domande al mattino. A ogni risposta la porta si apre un po’ di più.',
+  ],
+  [
+    'Il voucher Wellness generato a fine articolo e inviato a Daniela',
+    'Un tocco per condividere, solo se la persona lo sceglie.',
+  ],
   ['I percorsi Reformer 1:1 allo Sliding Moment Lab', 'Lezioni rimaste e prenotazioni sempre sotto gli occhi.'],
   ['Le routine di @thebalanceddany e il Pilates Matwork', 'Esercizi a casa scelti da Daniela, con riscontro dopo ogni sessione.'],
   ['I posti che si liberano al Lab', 'Proposti da soli, prima a chi ha lezioni in scadenza.'],
@@ -22,6 +29,7 @@ const PERCHE: [string, string][] = [
 
 export function App() {
   const { s, fai } = useStore()
+  const [menu, setMenu] = useState(false)
 
   // Prima degli effetti dei figli: la porta legge i colori dallo stile già applicato.
   useLayoutEffect(() => {
@@ -34,17 +42,9 @@ export function App() {
       <header className="intestazione">
         <div>
           <h1>Sliding Wellness</h1>
-          <p className="sm">Concept navigabile. Persone, orari e messaggi sono di esempio.</p>
+          <p className="sm">Concept. Persone, orari e messaggi sono di esempio.</p>
         </div>
         <div className="comandi">
-          <div className="stili" role="group" aria-label="Stile">
-            {STILI.map((x) => (
-              <button key={x.id} aria-pressed={s.stile === x.id} onClick={() => fai({ tipo: 'stile', stile: x.id })}>
-                <i style={{ background: x.campione }} />
-                {x.nome}
-              </button>
-            ))}
-          </div>
           <div className="viste" role="group" aria-label="Vista">
             <button aria-pressed={s.vista === 'cliente'} onClick={() => fai({ tipo: 'vista', vista: 'cliente' })}>
               Cliente
@@ -53,9 +53,33 @@ export function App() {
               Daniela
             </button>
           </div>
-          <button className="alt ricomincia" onClick={() => fai({ tipo: 'ricomincia' })}>
-            Ricomincia la demo
-          </button>
+          <Popover.Root open={menu} onOpenChange={setMenu}>
+            <Popover.Trigger className="alt">Demo</Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Positioner align="end" sideOffset={8} className="menu-posizione">
+                <Popover.Popup className="menu" aria-label="Comandi della demo">
+                  <p className="sm">Stile</p>
+                  <div className="stili" role="group" aria-label="Stile">
+                    {STILI.map((x) => (
+                      <button key={x.id} aria-pressed={s.stile === x.id} onClick={() => fai({ tipo: 'stile', stile: x.id })}>
+                        <i style={{ background: x.campione }} />
+                        {x.nome}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    className="alt"
+                    onClick={() => {
+                      fai({ tipo: 'ricomincia' })
+                      setMenu(false)
+                    }}
+                  >
+                    Ricomincia la demo
+                  </button>
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
         </div>
       </header>
       <main className="palco">

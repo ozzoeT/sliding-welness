@@ -8,6 +8,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('./')
   await page.evaluate(() => localStorage.clear())
   await page.reload()
+  await telefono(page).getByRole('button', { name: /La tua bussola/ }).click()
 })
 
 async function compila(page: Page, daIntro = true) {
@@ -20,7 +21,7 @@ async function compila(page: Page, daIntro = true) {
     await t.getByRole('button', { name: e }).click()
 }
 
-test('primo accesso: area, esattamente tre elementi, sintesi con i testi del sito', async ({ page }) => {
+test('dalla Home: area, esattamente tre elementi, sintesi con i testi del sito', async ({ page }) => {
   const t = telefono(page)
   await expect(t.getByRole('heading', { name: 'Una bussola, non un test.' })).toBeVisible()
   await expect(t.getByRole('navigation', { name: 'Sezioni' })).toHaveCount(0)
@@ -51,14 +52,14 @@ test('nessun invio senza richiesta esplicita; con la richiesta Daniela vede la s
   await expect(daniela(page)).not.toContainText('passo molte ore')
 })
 
-test('dopo la bussola: il micro-passo arriva in Oggi, la bussola si riapre da Movimento', async ({ page }) => {
+test('dopo la bussola: il micro-passo arriva in Home, la bussola si riapre dal Lab', async ({ page }) => {
   const t = telefono(page)
   await compila(page)
   await t.getByRole('button', { name: 'Genera la tua bussola' }).click()
-  await t.getByRole('button', { name: 'Entra nell’app' }).click()
+  await t.getByRole('button', { name: 'Chiudi la bussola' }).click()
   for (const r of ['In tensione', 'Rallentare', '2 minuti']) await t.getByRole('button', { name: r, exact: true }).click()
   await expect(t).toContainText('Dalla tua bussola. Un breve momento di osservazione del corpo')
-  await t.getByRole('button', { name: 'Movimento' }).click()
+  await t.getByRole('button', { name: 'Il Lab' }).click()
   await t.getByRole('button', { name: 'Rivedi la bussola e chiedi la Sessione 0' }).click()
   await expect(t.getByRole('heading', { name: 'La tua prima bussola.' })).toBeVisible()
   await page.reload()
@@ -69,5 +70,5 @@ test('a 360 px la bussola non scorre in orizzontale', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await compila(page)
   await telefono(page).getByRole('button', { name: 'Genera la tua bussola' }).click()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, ...[...document.querySelectorAll('.schermo')].map((e) => (e.scrollWidth > e.clientWidth ? 9999 : 0))))).toBeLessThanOrEqual(360)
 })

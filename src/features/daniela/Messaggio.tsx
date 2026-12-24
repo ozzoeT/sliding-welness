@@ -14,7 +14,7 @@ export function Messaggio() {
         if (!testo.trim()) return setEsito('Scrivi prima una riga.')
         fai({ tipo: 'inviaMessaggio', testo })
         setTesto('')
-        setEsito(`Inviato. ${CLIENTE.nome} lo vede nella schermata Oggi.`)
+        setEsito(`Inviato. ${CLIENTE.nome} lo vede nella sua Home.`)
       }}
     >
       <label htmlFor="messaggio" style={{ display: 'block', margin: '0 0 6px', fontWeight: 600 }}>

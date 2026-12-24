@@ -4,7 +4,7 @@ import { sintesiBussola } from '../../state/stato'
 import { useStore } from '../../state/store'
 import './bussola.css'
 
-/** Primo accesso: un'area, tre elementi, una sintesi. Ricalca la bussola del sito. */
+/** Un'area, tre elementi, una sintesi. Ricalca la bussola del sito. */
 export function Bussola() {
   const { s, fai } = useStore()
   const b = s.bussola
@@ -26,7 +26,7 @@ export function Bussola() {
     return (
       <>
         <div>
-          <p className="sm">Prima di iniziare</p>
+          <p className="sm">Trova il tuo Punto A</p>
           <h2 ref={titolo} tabIndex={-1} className="titolo-schermata">
             Una bussola, non un test.
           </h2>
@@ -55,7 +55,7 @@ export function Bussola() {
           Inizia
         </button>
         <button className="alt" onClick={chiudi}>
-          Salta per ora
+          Non ora
         </button>
       </>
     )
@@ -208,7 +208,7 @@ export function Bussola() {
         </p>
       </div>
       <button className="alt" onClick={chiudi}>
-        Entra nell’app
+        Chiudi la bussola
       </button>
       <button className="alt" onClick={() => fai({ tipo: 'bussolaRicomincia' })}>
         Ricomincia la bussola

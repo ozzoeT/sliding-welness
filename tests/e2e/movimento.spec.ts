@@ -8,7 +8,6 @@ test.beforeEach(async ({ page }) => {
   await page.goto('./')
   await page.evaluate(() => localStorage.clear())
   await page.reload()
-  await page.getByRole('button', { name: 'Salta per ora' }).click()
   await telefono(page).getByRole('button', { name: 'Movimento' }).click()
 })
 
@@ -103,7 +102,7 @@ test('prenotazione: richiesta, conferma di Daniela, limite del percorso', async 
 test('a 360 px il lettore e le versioni restano nel telefono', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await expect(telefono(page).getByRole('radio')).toHaveCount(3)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, ...[...document.querySelectorAll('.schermo')].map((e) => (e.scrollWidth > e.clientWidth ? 9999 : 0))))).toBeLessThanOrEqual(360)
   await telefono(page).getByRole('button', { name: /^Inizia la versione/ }).click()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, ...[...document.querySelectorAll('.schermo')].map((e) => (e.scrollWidth > e.clientWidth ? 9999 : 0))))).toBeLessThanOrEqual(360)
 })

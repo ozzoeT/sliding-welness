@@ -7,7 +7,6 @@ test.beforeEach(async ({ page }) => {
   await page.goto('./')
   await page.evaluate(() => localStorage.clear())
   await page.reload()
-  await page.getByRole('button', { name: 'Salta per ora' }).click()
   await telefono(page).getByRole('button', { name: 'Tavola' }).click()
 })
 
@@ -73,7 +72,7 @@ test('a 360 px la ricetta e la spesa non scorrono in orizzontale', async ({ page
   const t = telefono(page)
   await t.locator('.ricette li').first().getByRole('button', { name: 'Apri la ricetta' }).click()
   await t.getByRole('button', { name: /Aggiungi alla spesa/ }).click()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, ...[...document.querySelectorAll('.schermo')].map((e) => (e.scrollWidth > e.clientWidth ? 9999 : 0))))).toBeLessThanOrEqual(360)
   await t.getByRole('button', { name: '← Tutte le ricette' }).click()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, ...[...document.querySelectorAll('.schermo')].map((e) => (e.scrollWidth > e.clientWidth ? 9999 : 0))))).toBeLessThanOrEqual(360)
 })

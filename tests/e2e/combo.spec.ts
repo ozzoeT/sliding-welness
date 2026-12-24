@@ -8,8 +8,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('./')
   await page.evaluate(() => localStorage.clear())
   await page.reload()
-  await page.getByRole('button', { name: 'Salta per ora' }).click()
-  await telefono(page).getByRole('button', { name: 'Movimento' }).click()
+  await telefono(page).getByRole('button', { name: 'Il Lab' }).click()
   await telefono(page).getByRole('button', { name: 'Componi la tua combo' }).click()
 })
 
@@ -43,7 +42,7 @@ test('una sola richiesta con sala, attività e doccia: Daniela la vede e la conf
   await daniela(page).getByRole('button', { name: 'Conferma la combo' }).click()
   await expect(t.getByRole('heading', { name: 'La tua combo è confermata.' })).toBeVisible()
   await expect(daniela(page)).toContainText('Work & Wellness confermato')
-  await t.getByRole('button', { name: '← Movimento' }).click()
+  await t.getByRole('button', { name: '← Il Lab' }).click()
   await expect(t.getByRole('button', { name: 'Vedi la tua combo' })).toBeFocused()
 })
 
@@ -54,7 +53,7 @@ test('annullando sparisce da Daniela e le scelte restano, anche ricaricando', as
   await t.getByRole('button', { name: 'Annulla la richiesta' }).click()
   await expect(daniela(page)).not.toContainText('Work & Wellness')
   await page.reload()
-  await t.getByRole('button', { name: 'Movimento' }).click()
+  await t.getByRole('button', { name: 'Il Lab' }).click()
   await t.getByRole('button', { name: 'Componi la tua combo' }).click()
   await expect(t.getByRole('radio', { name: /Fiducia/ })).toBeChecked()
 })
@@ -66,15 +65,16 @@ test('Sliding Experience è su preventivo', async ({ page }) => {
   expect(await t.innerText()).not.toMatch(/\d+ €/)
 })
 
-test('«Ricomincia la demo» a metà riporta alla bussola senza scelte', async ({ page }) => {
+test('«Ricomincia la demo» a metà riporta alla Home', async ({ page }) => {
   await finoAlRiepilogo(page)
+  await page.getByRole('button', { name: 'Demo', exact: true }).click()
   await page.getByRole('button', { name: 'Ricomincia la demo' }).click()
-  await expect(telefono(page).getByRole('heading', { name: 'Una bussola, non un test.' })).toBeVisible()
+  await expect(telefono(page).getByRole('heading', { name: 'Come arrivi, adesso?' })).toBeVisible()
 })
 
 test('a 360 px i tre passaggi non scorrono in orizzontale e i pulsanti sono almeno 44 px', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
-  const largo = () => page.evaluate(() => document.documentElement.scrollWidth)
+  const largo = () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, ...[...document.querySelectorAll('.schermo')].map((e) => (e.scrollWidth > e.clientWidth ? 9999 : 0))))
   expect(await largo()).toBeLessThanOrEqual(360)
   for (const x of await telefono(page).locator('.scelta label').all()) expect((await x.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   await finoAlRiepilogo(page)

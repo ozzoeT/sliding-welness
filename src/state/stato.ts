@@ -14,11 +14,12 @@ import {
   type SessioneCasa,
   type VoceDiario,
 } from '../data/persone'
+import { GUIDA, type TabDaniela } from '../data/guida'
 import { comboIniziale, comboPronta, type CampiBenessere, type CampiSala, type Combo } from './combo'
 
 export type Stile = 'a' | 'b' | 'c'
 export type Vista = 'cliente' | 'daniela'
-export type Sezione = 'oggi' | 'movimento' | 'tavola' | 'diario'
+export type Sezione = 'oggi' | 'movimento' | 'tavola' | 'diario' | 'lab'
 
 export interface Prenotazione {
   orario: string
@@ -27,7 +28,7 @@ export interface Prenotazione {
 }
 
 export interface Bussola {
-  /** Mostrata al posto dell'app: al primo accesso, o riaperta da Movimento. */
+  /** Mostrata al posto dell'app, quando si apre dalla Home o da «Il Lab». */
   aperta: boolean
   /** 0 introduzione, 1 area, 2 tre elementi, 3 sintesi. */
   passo: 0 | 1 | 2 | 3
@@ -37,7 +38,7 @@ export interface Bussola {
   completata: boolean
 }
 
-export const bussolaIniziale = (): Bussola => ({ aperta: true, passo: 0, area: null, elementi: [], obiettivo: '', completata: false })
+export const bussolaIniziale = (): Bussola => ({ aperta: false, passo: 0, area: null, elementi: [], obiettivo: '', completata: false })
 
 export interface PostoLibero {
   id: string
@@ -47,7 +48,7 @@ export interface PostoLibero {
 }
 
 export interface Stato {
-  versione: 7
+  versione: 8
   stile: Stile
   /** Vista mostrata sotto i 1000 px. Sopra, cliente e Daniela sono affiancati. */
   vista: Vista
@@ -81,10 +82,13 @@ export interface Stato {
   gruppo: string[]
   /** Work & Wellness: sala, attività e doccia in una sola richiesta. */
   combo: Combo
+  tabDaniela: TabDaniela
+  /** Passo del percorso guidato di Daniela. null: chiuso. */
+  guida: number | null
 }
 
 export const statoIniziale = (): Stato => ({
-  versione: 7,
+  versione: 8,
   stile: 'a',
   vista: 'cliente',
   sezione: 'oggi',
@@ -109,6 +113,8 @@ export const statoIniziale = (): Stato => ({
   formule: [],
   gruppo: [],
   combo: comboIniziale(),
+  tabDaniela: 'oggi',
+  guida: 0,
 })
 
 export type Azione =
@@ -151,6 +157,8 @@ export type Azione =
   | { tipo: 'comboInvia' }
   | { tipo: 'comboConferma' }
   | { tipo: 'comboAnnulla' }
+  | { tipo: 'tabDaniela'; tab: TabDaniela }
+  | { tipo: 'guida'; passo: number | null }
 
 export function riduci(s: Stato, a: Azione): Stato {
   switch (a.tipo) {
@@ -291,7 +299,7 @@ export function riduci(s: Stato, a: Azione): Stato {
       return { ...s, bussola: { ...s.bussola, obiettivo: a.testo } }
     case 'bussolaRicomincia':
       // Ricominciare ritira anche una richiesta di Sessione 0 fatta con la bussola precedente.
-      return { ...s, sessione0: false, bussola: { ...bussolaIniziale(), passo: 1 } }
+      return { ...s, sessione0: false, bussola: { ...bussolaIniziale(), aperta: true, passo: 1 } }
     case 'bussolaApri':
       return { ...s, bussola: { ...s.bussola, aperta: true, passo: s.bussola.completata ? 3 : 0 } }
     case 'bussolaChiudi':
@@ -324,6 +332,11 @@ export function riduci(s: Stato, a: Azione): Stato {
     case 'comboAnnulla':
       // Le scelte restano, così si può correggere e inviare di nuovo.
       return { ...s, combo: { ...s.combo, stato: null } }
+    case 'tabDaniela':
+      return { ...s, tabDaniela: a.tab }
+    case 'guida':
+      if (a.passo === null) return { ...s, guida: null }
+      return GUIDA[a.passo] ? { ...s, guida: a.passo, tabDaniela: GUIDA[a.passo].tab } : s
     case 'journal':
       return { ...s, journal: { ...s.journal, [a.ricetta]: a.testo } }
     case 'accetta': {

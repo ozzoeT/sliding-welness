@@ -1,27 +1,17 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useRef, useState, type RefObject } from 'react'
 import { ESERCIZI, VERSIONI, minuti } from '../../data/esercizi'
 import { PERCORSO, prossimiOrari } from '../../data/orari'
 import { daPrenotare, sessioneDiOggi } from '../../state/stato'
 import { useStore } from '../../state/store'
 import { Miniatura } from '../../ui/Figura'
-import { Combo } from './Combo'
-import { Formule } from './Formule'
 import { Player } from './Player'
 import './movimento.css'
 
 export function Movimento({ telefono }: { telefono: RefObject<HTMLElement | null> }) {
   const { s, fai } = useStore()
   const [lettore, setLettore] = useState<null | { live: boolean }>(null)
-  const [combo, setCombo] = useState(false)
-  const apriCombo = useRef<HTMLButtonElement>(null)
-  const primo = useRef(true)
   const ritorno = useRef<HTMLButtonElement | null>(null)
 
-  // Chiudendo la combo, il focus torna sul pulsante che l'ha aperta.
-  useEffect(() => {
-    if (primo.current) primo.current = false
-    else if (!combo) apriCombo.current?.focus()
-  }, [combo])
 
   const orari = prossimiOrari()
   const oggi = sessioneDiOggi(s)
@@ -33,10 +23,7 @@ export function Movimento({ telefono }: { telefono: RefObject<HTMLElement | null
   const apri = (live: boolean, b: HTMLButtonElement) => {
     ritorno.current = b
     setLettore({ live })
-    telefono.current?.scrollIntoView({ block: 'start' })
   }
-
-  if (combo) return <Combo chiudi={() => setCombo(false)} />
 
   return (
     <>
@@ -160,43 +147,6 @@ export function Movimento({ telefono }: { telefono: RefObject<HTMLElement | null
             )
           })}
         </ul>
-      </div>
-      <Formule />
-
-      <div className="note">
-        <h3>Work &amp; Wellness</h3>
-        <p style={{ margin: '6px 0 10px' }}>
-          Prenoti per lavorare. Aggiungi un momento per te: sala, attività e doccia in una sola richiesta.
-        </p>
-        <div className="row">
-          <button ref={apriCombo} className="alt" onClick={() => setCombo(true)}>
-            {s.combo.stato ? 'Vedi la tua combo' : 'Componi la tua combo'}
-          </button>
-          {s.combo.stato && <span className="tag">{s.combo.stato === 'confermata' ? 'Confermata' : 'Richiesta inviata'}</span>}
-        </div>
-      </div>
-
-      <div className="note">
-        <h3>Vuoi cambiare direzione?</h3>
-        {s.bussola.completata ? (
-          <>
-            <p style={{ margin: '6px 0 10px' }}>
-              Hai completato la bussola: la Sessione 0 di 50 minuti è gratuita, con 20 € di credito se prosegui.
-            </p>
-            <button className="alt" onClick={() => fai({ tipo: 'bussolaApri' })}>
-              {s.sessione0 ? 'Rivedi la bussola inviata' : 'Rivedi la bussola e chiedi la Sessione 0'}
-            </button>
-          </>
-        ) : (
-          <>
-            <p style={{ margin: '6px 0 10px' }}>
-              La Sessione 0 dura 50 minuti. Completando la bussola è gratuita, con 20 € di credito se prosegui.
-            </p>
-            <button className="alt" onClick={() => fai({ tipo: 'bussolaApri' })}>
-              Fai la bussola
-            </button>
-          </>
-        )}
       </div>
 
       <Player

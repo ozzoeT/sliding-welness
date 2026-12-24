@@ -3,12 +3,14 @@ import { expect, test, type Page } from '@playwright/test'
 const telefono = (p: Page) => p.getByRole('region', { name: 'App cliente' })
 const studio = (p: Page) => p.getByRole('region', { name: 'Vista di Daniela' })
 
+const tab = (p: Page, nome: string) =>
+  p.getByRole('navigation', { name: 'Sezioni di Daniela' }).getByRole('button', { name: nome }).click()
+
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 1000 })
   await page.goto('./')
   await page.evaluate(() => localStorage.clear())
   await page.reload()
-  await page.getByRole('button', { name: 'Salta per ora' }).click()
 })
 
 test('scenario della demo: Giulia condivide, Daniela vede, risponde e la scheda arriva', async ({ page }) => {
@@ -19,9 +21,10 @@ test('scenario della demo: Giulia condivide, Daniela vede, risponde e la scheda 
   await t.getByRole('button', { name: 'Condividi con Daniela' }).click()
   await expect(d).toContainText('Oggi si sente in tensione e ha bisogno di rallentare. Ha fatto «Quattro respiri».')
 
+  await tab(page, 'Giulia')
   await d.getByLabel('Scrivi a Giulia').fill('Brava. Giovedì partiamo dal respiro.')
   await d.getByRole('button', { name: 'Invia messaggio' }).click()
-  await expect(d.getByText('Inviato. Giulia lo vede nella schermata Oggi.')).toBeVisible()
+  await expect(d.getByText('Inviato. Giulia lo vede nella sua Home.')).toBeVisible()
   await t.getByRole('button', { name: 'Rifai il check-in' }).click()
   await expect(t.getByText('Brava. Giovedì partiamo dal respiro.')).toBeVisible()
 
@@ -37,6 +40,7 @@ test('scenario della demo: Giulia condivide, Daniela vede, risponde e la scheda 
 
 test('grafico: ogni sessione si legge e si sceglie da tastiera', async ({ page }) => {
   const d = studio(page)
+  await tab(page, 'Giulia')
   await expect(d.getByRole('heading', { name: '4 sessioni complete su 6, fastidio in 2' })).toBeVisible()
   const barre = d.locator('.grafico button')
   await barre.nth(2).focus()
@@ -47,6 +51,7 @@ test('grafico: ogni sessione si legge e si sceglie da tastiera', async ({ page }
 
 test('posti liberi: proposta in ordine, passaggio, sì', async ({ page }) => {
   const d = studio(page)
+  await tab(page, 'Posti')
   await expect(d.locator('.candidate li').first()).toHaveText('Carla: 1 lezione, scade tra 6 giorni')
   await expect(d.getByText('Proposto a Carla. Senza risposta entro 2 ore, passa a Marta.')).toBeVisible()
   await d.getByRole('button', { name: 'Passa a Marta' }).click()
@@ -65,6 +70,7 @@ test('una lezione confermata e poi annullata diventa un posto libero', async ({ 
   await d.getByRole('button', { name: 'Conferma' }).click()
   const quando = (await riga.locator('span').first().innerText()).split('\n')[0]
   await riga.getByRole('button', { name: 'Annulla' }).click()
+  await tab(page, 'Posti')
   await expect(d.getByText(`Posto libero ${quando}`)).toBeVisible()
 })
 
@@ -74,5 +80,50 @@ test('sotto i 1000 px si passa da cliente a Daniela', async ({ page }) => {
   await page.getByRole('button', { name: 'Daniela', exact: true }).click()
   await expect(studio(page)).toBeVisible()
   await expect(telefono(page)).toBeHidden()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, ...[...document.querySelectorAll('.schermo')].map((e) => (e.scrollWidth > e.clientWidth ? 9999 : 0))))).toBeLessThanOrEqual(390)
+})
+
+test('percorso guidato: cinque passi sulle schermate vere, poi si chiude e si riapre', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: 'Daniela', exact: true }).click()
+  const g = page.getByRole('region', { name: 'Percorso guidato' })
+  for (const [titolo, zona] of [
+    ['Arrivi già preparata', '#z-riepilogo'],
+    ['Le richieste in un posto solo', '#z-conferme'],
+    ['La scheda la decidi tu', '#z-scheda'],
+    ['Due righe, al momento giusto', '#z-messaggio'],
+    ['I posti liberi si propongono da soli', '#z-posti'],
+  ]) {
+    await expect(g.getByRole('heading', { name: titolo })).toBeVisible()
+    await expect(page.locator(zona)).toBeInViewport()
+    await g.getByRole('button', { name: /Avanti|Ho capito/ }).click()
+  }
+  await expect(g).toHaveCount(0)
+  await tab(page, 'Come funziona')
+  await page.getByRole('button', { name: 'Mostrami: La scheda la decidi tu' }).click()
+  await expect(g.getByRole('heading', { name: 'La scheda la decidi tu' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter') // Chiudi la guida
+  await expect(g).toHaveCount(0)
+  await page.reload()
+  await expect(g).toHaveCount(0)
+})
+
+test('una bozza di messaggio non si perde cambiando tab', async ({ page }) => {
+  await tab(page, 'Giulia')
+  await studio(page).getByLabel('Scrivi a Giulia').fill('A metà')
+  await tab(page, 'Posti')
+  await tab(page, 'Giulia')
+  await expect(studio(page).getByLabel('Scrivi a Giulia')).toHaveValue('A metà')
+})
+
+test('i tab di Daniela non scorrono in orizzontale a 360 px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.getByRole('button', { name: 'Daniela', exact: true }).click()
+  for (const t of ['Oggi', 'Giulia', 'Posti', 'Come funziona']) {
+    await tab(page, t)
+    expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, ...[...document.querySelectorAll('.schermo')].map((e) => (e.scrollWidth > e.clientWidth ? 9999 : 0))))).toBeLessThanOrEqual(360)
+  }
 })

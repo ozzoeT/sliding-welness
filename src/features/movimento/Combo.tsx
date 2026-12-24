@@ -16,14 +16,14 @@ export function Combo({ chiudi }: { chiudi: () => void }) {
   const titolo = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
-    titolo.current?.closest('.telefono')?.scrollIntoView({ block: 'start' })
+    titolo.current?.closest('.schermo')?.scrollTo(0, 0)
     titolo.current?.focus({ preventScroll: true })
   }, [passo, c.stato])
 
   const testa = (sopra: string, testo: string, sotto: string) => (
     <>
       <button className="alt torna" onClick={chiudi}>
-        ← Movimento
+        ← Il Lab
       </button>
       <div>
         <p className="sm">{sopra}</p>

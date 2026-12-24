@@ -3,6 +3,7 @@ import { DOMANDE } from '../../data/checkin'
 import { CLIENTE } from '../../data/persone'
 import { gestoDelGiorno, sintesiBussola } from '../../state/stato'
 import { useStore } from '../../state/store'
+import { Giornata } from './Giornata'
 import type { FaseRespiro } from './useRespiro'
 
 interface Props {
@@ -67,10 +68,7 @@ export function Oggi({ respiro, iniziaRespiro, fermaRespiro }: Props) {
             Indietro
           </button>
         ) : (
-          <div className="note">
-            <p className="sm">Daniela ti scrive</p>
-            <p>{s.messaggio}</p>
-          </div>
+          <Giornata />
         )}
       </>
     )
@@ -144,6 +142,7 @@ export function Oggi({ respiro, iniziaRespiro, fermaRespiro }: Props) {
       <button className="alt" onClick={() => fai({ tipo: 'sezione', sezione: 'diario' })}>
         Guarda la tua settimana
       </button>
+      {s.fatto && <Giornata />}
     </>
   )
 }

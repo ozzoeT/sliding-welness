@@ -157,3 +157,48 @@ textarea {
 .bussola-daniela dd {
   margin: 0;
 }
+
+/* Percorso guidato */
+.zona {
+  scroll-margin: 16px;
+}
+.in-guida {
+  outline: 2px solid var(--accent);
+  outline-offset: 10px;
+  border-radius: 2px;
+}
+.passo-guida {
+  flex: none;
+  max-height: 50%;
+  overflow-y: auto;
+  background: var(--tint);
+  border-top: 2px solid var(--accent);
+  padding: 14px 20px;
+  display: grid;
+  gap: 6px;
+}
+.passo-guida h3 {
+  font-size: 21px;
+}
+.passo-guida .row {
+  margin-top: 6px;
+}
+.come-funziona {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.come-funziona li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.come-funziona li > span {
+  display: grid;
+}
+.come-funziona button {
+  flex: none;
+}

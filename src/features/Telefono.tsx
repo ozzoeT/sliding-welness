@@ -5,16 +5,19 @@ import { useStore } from '../state/store'
 import { Porta } from '../ui/porta/Porta'
 import { Bussola } from './bussola/Bussola'
 import { Diario } from './diario/Diario'
+import { Icona, type NomeIcona } from '../ui/Icona'
+import { Lab } from './lab/Lab'
 import { Movimento } from './movimento/Movimento'
 import { Tavola } from './tavola/Tavola'
 import { Oggi } from './oggi/Oggi'
 import { aperturaRespiro, useRespiro } from './oggi/useRespiro'
 
-const SCHEDE: { id: Sezione; nome: string }[] = [
-  { id: 'oggi', nome: 'Oggi' },
-  { id: 'movimento', nome: 'Movimento' },
-  { id: 'tavola', nome: 'Tavola' },
-  { id: 'diario', nome: 'Diario' },
+const SCHEDE: { id: Sezione; nome: string; icona: NomeIcona }[] = [
+  { id: 'oggi', nome: 'Home', icona: 'home' },
+  { id: 'movimento', nome: 'Movimento', icona: 'movimento' },
+  { id: 'tavola', nome: 'Tavola', icona: 'tavola' },
+  { id: 'diario', nome: 'Diario', icona: 'diario' },
+  { id: 'lab', nome: 'Il Lab', icona: 'lab' },
 ]
 
 export function Telefono() {
@@ -38,28 +41,41 @@ export function Telefono() {
         durata: 1.1,
       }
 
+  // Ogni schermata parte dall'alto. Chiusa la bussola, il focus torna al titolo.
+  const schermo = useRef<HTMLDivElement>(null)
+  const eraAperta = useRef(bussola)
+  useEffect(() => {
+    schermo.current?.scrollTo(0, 0)
+    if (eraAperta.current && !bussola) schermo.current?.querySelector('h2')?.focus({ preventScroll: true })
+    eraAperta.current = bussola
+  }, [s.sezione, bussola, s.bussola.passo])
+
   return (
     <section ref={telefono} className="app telefono" aria-label="App cliente">
-      <Porta {...porta} alta={!!fase} nascosta={!bussola && s.sezione !== 'oggi'} stile={s.stile} />
-      <div className="corpo">
-        {bussola ? (
-          <Bussola />
-        ) : s.sezione === 'oggi' ? (
-          <Oggi
-            respiro={fase}
-            iniziaRespiro={() => {
-              respiro.inizia()
-              document.querySelector('.scena')?.scrollIntoView({ block: 'nearest' })
-            }}
-            fermaRespiro={ferma}
-          />
-        ) : s.sezione === 'movimento' ? (
-          <Movimento telefono={telefono} />
-        ) : s.sezione === 'tavola' ? (
-          <Tavola />
-        ) : (
-          <Diario />
-        )}
+      <div ref={schermo} className="schermo">
+        <Porta {...porta} alta={!!fase} nascosta={!bussola && s.sezione !== 'oggi'} stile={s.stile} />
+        <div className="corpo">
+          {bussola ? (
+            <Bussola />
+          ) : s.sezione === 'oggi' ? (
+            <Oggi
+              respiro={fase}
+              iniziaRespiro={() => {
+                respiro.inizia()
+                document.querySelector('.scena')?.scrollIntoView({ block: 'nearest' })
+              }}
+              fermaRespiro={ferma}
+            />
+          ) : s.sezione === 'movimento' ? (
+            <Movimento telefono={telefono} />
+          ) : s.sezione === 'tavola' ? (
+            <Tavola />
+          ) : s.sezione === 'diario' ? (
+            <Diario />
+          ) : (
+            <Lab />
+          )}
+        </div>
       </div>
       {!bussola && (
         <nav className="nav" aria-label="Sezioni">
@@ -69,6 +85,7 @@ export function Telefono() {
               aria-current={s.sezione === x.id ? 'page' : undefined}
               onClick={() => fai({ tipo: 'sezione', sezione: x.id })}
             >
+              <Icona nome={x.icona} />
               {x.nome}
             </button>
           ))}

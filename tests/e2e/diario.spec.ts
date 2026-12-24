@@ -4,7 +4,6 @@ test.beforeEach(async ({ page }) => {
   await page.goto('./')
   await page.evaluate(() => localStorage.clear())
   await page.reload()
-  await page.getByRole('button', { name: 'Salta per ora' }).click()
 })
 
 test('la settimana conta i ritorni e il check-in di oggi entra subito', async ({ page }) => {
@@ -16,7 +15,7 @@ test('la settimana conta i ritorni e il check-in di oggi entra subito', async ({
   await expect(settimana.getByRole('listitem')).toHaveCount(7)
   await expect(settimana.getByRole('listitem').last()).toContainText('Oggi: nessun check-in')
 
-  await t.getByRole('button', { name: 'Oggi' }).click()
+  await t.getByRole('button', { name: 'Home' }).click()
   for (const r of ['Con slancio', 'Muovermi', '2 minuti']) await t.getByRole('button', { name: r }).click()
   await t.getByRole('button', { name: 'L’ho fatto' }).click()
   await t.getByRole('button', { name: 'Guarda la tua settimana' }).click()
@@ -38,5 +37,5 @@ test('nessun punteggio, percentuale o serie nel diario', async ({ page }) => {
 test('a 360 px la settimana non scorre in orizzontale', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await page.getByRole('region', { name: 'App cliente' }).getByRole('button', { name: 'Diario' }).click()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, ...[...document.querySelectorAll('.schermo')].map((e) => (e.scrollWidth > e.clientWidth ? 9999 : 0))))).toBeLessThanOrEqual(360)
 })

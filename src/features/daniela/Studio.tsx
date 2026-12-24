@@ -9,7 +9,18 @@ import { Grafico } from './Grafico'
 import { Messaggio } from './Messaggio'
 import { PostiLiberi } from './PostiLiberi'
 import { SchedaComponibile } from './SchedaComponibile'
+import { ComeFunziona, PassoGuidato } from './Guida'
+import { GUIDA, type TabDaniela } from '../../data/guida'
+import { Icona } from '../../ui/Icona'
+import { useEffect, useRef } from 'react'
 import './studio.css'
+
+const TAB: { id: TabDaniela; nome: string }[] = [
+  { id: 'oggi', nome: 'Oggi' },
+  { id: 'giulia', nome: CLIENTE.nome },
+  { id: 'posti', nome: 'Posti' },
+  { id: 'guida', nome: 'Come funziona' },
+]
 
 export function Studio() {
   const { s, fai } = useStore()
@@ -22,71 +33,85 @@ export function Studio() {
   const comboAttesa = s.combo.stato === 'richiesta' ? combo : null
   const gruppi = lezioniGruppo().filter((l) => s.gruppo.includes(l.id))
 
+  const inAttesa = attesa.length + Number(!!comboAttesa) + gruppi.length + s.formule.length + Number(s.sessione0)
+  const zona = (id: string) => ({ id, className: s.guida !== null && GUIDA[s.guida].zona === id ? 'zona in-guida' : 'zona' })
+
+  const schermo = useRef<HTMLDivElement>(null)
+  const passoPrima = useRef(s.guida)
+  // Cambiando tab si parte dall'alto; con la guida, dalla zona che sta spiegando.
+  useEffect(() => {
+    const guidato = s.guida !== null && s.guida !== passoPrima.current
+    passoPrima.current = s.guida
+    const z = guidato ? document.getElementById(GUIDA[s.guida!].zona) : null
+    schermo.current?.scrollTo(0, z ? z.offsetTop - 16 : 0)
+  }, [s.tabDaniela, s.guida])
+
   return (
     <section className="app studio" aria-label="Vista di Daniela">
-      <div className="testa">
-        <div>
-          <h2 style={{ fontSize: 28 }}>Ciao Daniela</h2>
-          <p>Ecco chi ha bisogno di te oggi</p>
+      <div ref={schermo} className="schermo">
+        <div className="testa" hidden={s.tabDaniela !== 'oggi'}>
+          <div>
+            <h2 style={{ fontSize: 28 }}>Ciao Daniela</h2>
+            <p>Ecco chi ha bisogno di te oggi</p>
+          </div>
+          <div className="numeri">
+            <div>
+              <b>{AGENDA_OGGI.length}</b>
+              <span>lezioni oggi</span>
+            </div>
+            <div>
+              <b>{inAttesa}</b>
+              <span>da confermare</span>
+            </div>
+            <div>
+              <b>{1 + Number(s.sessione0)}</b>
+              <span>Sessioni 0 richieste</span>
+            </div>
+          </div>
         </div>
-        <div className="numeri">
-          <div>
-            <b>{AGENDA_OGGI.length}</b>
-            <span>lezioni oggi</span>
-          </div>
-          <div>
-            <b>{attesa.length + Number(!!comboAttesa)}</b>
-            <span>da confermare</span>
-          </div>
-          <div>
-            <b>{1 + Number(s.sessione0)}</b>
-            <span>Sessioni 0 richieste</span>
-          </div>
-        </div>
-      </div>
-      <div className="corpo duo">
-        <div className="colonna">
-          <div>
-            <h3 style={{ fontSize: 21 }}>{CLIENTE.nome}</h3>
-            <p className="sm">
-              {PERCORSO.nome}, {PERCORSO.fatte} lezioni su {PERCORSO.lezioni}
-            </p>
-            <div className="note" role="status" style={{ marginTop: 12 }}>
-              <h3>Prima della lezione, in 20 secondi</h3>
-              {riepilogoLezione(s).map((r) => (
-                <p key={r} style={{ marginTop: 8 }}>
-                  {r}
+        <div className="corpo duo" hidden={s.tabDaniela !== 'oggi'}>
+          <div className="colonna">
+            <div {...zona('z-riepilogo')}>
+              <h3 style={{ fontSize: 21 }}>{CLIENTE.nome}</h3>
+              <p className="sm">
+                {PERCORSO.nome}, {PERCORSO.fatte} lezioni su {PERCORSO.lezioni}
+              </p>
+              <div className="note" role="status" style={{ marginTop: 12 }}>
+                <h3>Prima della lezione, in 20 secondi</h3>
+                {riepilogoLezione(s).map((r) => (
+                  <p key={r} style={{ marginTop: 8 }}>
+                    {r}
+                  </p>
+                ))}
+                {s.casa.inPausa && (
+                  <button className="go" style={{ marginTop: 12 }} onClick={() => fai({ tipo: 'riattiva' })}>
+                    Riattiva la scheda
+                  </button>
+                )}
+              </div>
+              {confermate.map((p) => (
+                <p className="riga" key={p.orario}>
+                  <span className="tag">Confermata</span> {etichetta(p.orario)}
                 </p>
               ))}
-              {s.casa.inPausa && (
-                <button className="go" style={{ marginTop: 12 }} onClick={() => fai({ tipo: 'riattiva' })}>
-                  Riattiva la scheda
-                </button>
+              {combo && s.combo.stato === 'confermata' && (
+                <p className="riga">
+                  <span className="tag">Work &amp; Wellness confermato</span> {combo.giorno}: {combo.sala},{' '}
+                  {combo.attivita.join(', ')}
+                  {combo.doccia && ', doccia'}
+                </p>
               )}
             </div>
-            {confermate.map((p) => (
-              <p className="riga" key={p.orario}>
-                <span className="tag">Confermata</span> {etichetta(p.orario)}
-              </p>
-            ))}
-            {combo && s.combo.stato === 'confermata' && (
-              <p className="riga">
-                <span className="tag">Work &amp; Wellness confermato</span> {combo.giorno}: {combo.sala}, {combo.attivita.join(', ')}
-                {combo.doccia && ', doccia'}
-              </p>
-            )}
           </div>
 
-          <Grafico />
-          {/* La chiave fa ripartire la bozza quando la scheda cambia, anche con «Ricomincia la demo». */}
-          <SchedaComponibile key={s.casa.esercizi.join()} />
-          <Messaggio />
-        </div>
-
-        <div className="colonna">
-          {(attesa.length > 0 || comboAttesa || s.sessione0 || s.formule.length > 0 || gruppi.length > 0) && (
-            <div>
+          <div className="colonna">
+            <div {...zona('z-conferme')}>
               <h3 style={{ fontSize: 21 }}>Da confermare</h3>
+              {inAttesa === 0 && (
+                <p className="sm" style={{ marginTop: 6 }}>
+                  Niente in attesa. Le richieste di {CLIENTE.nome} arrivano qui.
+                </p>
+              )}
               <ul className="lista-righe">
                 {attesa.map((p) => (
                   <li key={p.orario}>
@@ -163,37 +188,93 @@ export function Studio() {
                 )}
               </ul>
             </div>
-          )}
-          <PostiLiberi />
-          <div>
-            <h3 style={{ fontSize: 21 }}>Da risentire</h3>
-            <ul className="lista-righe">
-              {DA_RISENTIRE.map((x) => (
-                <li key={x.nome}>
-                  <span>
-                    <b>{x.nome}</b>
-                    <br />
-                    <span className="sm">{x.nota}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h3 style={{ fontSize: 21 }}>Oggi al Lab</h3>
-            <ul className="lista-righe">
-              {AGENDA_OGGI.map((x) => (
-                <li key={x.ora}>
-                  <span>
-                    <b>{x.ora}</b> {x.nome}
-                  </span>
-                  <span className="sm">{x.cosa}</span>
-                </li>
-              ))}
-            </ul>
+            <div>
+              <h3 style={{ fontSize: 21 }}>Oggi al Lab</h3>
+              <ul className="lista-righe">
+                {AGENDA_OGGI.map((x) => (
+                  <li key={x.ora}>
+                    <span>
+                      <b>{x.ora}</b> {x.nome}
+                    </span>
+                    <span className="sm">{x.cosa}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
+
+        {/* I tab restano montati: una bozza a metà non si perde cambiando schermata. */}
+        <div className="corpo duo" hidden={s.tabDaniela !== 'giulia'}>
+          <div className="colonna">
+            <div>
+              <h2 style={{ fontSize: 28 }}>{CLIENTE.nome}</h2>
+              <p className="sm">
+                {PERCORSO.nome}, {PERCORSO.fatte} lezioni su {PERCORSO.lezioni}
+              </p>
+            </div>
+            <Grafico />
+            <div {...zona('z-messaggio')}>
+              <Messaggio />
+            </div>
+          </div>
+          <div className="colonna">
+            <div {...zona('z-scheda')}>
+              {/* La chiave fa ripartire la bozza quando la scheda cambia, anche con «Ricomincia la demo». */}
+              <SchedaComponibile key={s.casa.esercizi.join()} />
+            </div>
+          </div>
+        </div>
+
+        <div className="corpo duo" hidden={s.tabDaniela !== 'posti'}>
+          <div className="colonna">
+            <div {...zona('z-posti')}>
+              <h2 style={{ fontSize: 28, marginBottom: 10 }}>Posti liberi</h2>
+              <PostiLiberi />
+            </div>
+          </div>
+          <div className="colonna">
+            <div>
+              <h3 style={{ fontSize: 21 }}>Da risentire</h3>
+              <ul className="lista-righe">
+                {DA_RISENTIRE.map((x) => (
+                  <li key={x.nome}>
+                    <span>
+                      <b>{x.nome}</b>
+                      <br />
+                      <span className="sm">{x.nota}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div className="corpo" hidden={s.tabDaniela !== 'guida'}>
+          <ComeFunziona />
+        </div>
       </div>
+
+      <PassoGuidato />
+      <nav className="nav" aria-label="Sezioni di Daniela">
+        {TAB.map((t) => (
+          <button
+            key={t.id}
+            aria-current={s.tabDaniela === t.id ? 'page' : undefined}
+            onClick={() => fai({ tipo: 'tabDaniela', tab: t.id })}
+          >
+            <Icona nome={t.id} />
+            {t.nome}
+            {t.id === 'oggi' && inAttesa > 0 && (
+              <span className="bollo">
+                {inAttesa}
+                <span className="visually-hidden"> in attesa</span>
+              </span>
+            )}
+          </button>
+        ))}
+      </nav>
     </section>
   )
 }

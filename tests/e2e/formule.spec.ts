@@ -8,8 +8,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('./')
   await page.evaluate(() => localStorage.clear())
   await page.reload()
-  await page.getByRole('button', { name: 'Salta per ora' }).click()
-  await telefono(page).getByRole('button', { name: 'Movimento' }).click()
+  await telefono(page).getByRole('button', { name: 'Il Lab' }).click()
 })
 
 test('cinque formule con i testi del sito e nessuna cifra', async ({ page }) => {
@@ -51,5 +50,5 @@ test('chiedere informazioni su una formula e su AKUIS arriva a Daniela', async (
 test('a 360 px le formule non scorrono in orizzontale', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await telefono(page).getByText('Performance training con AKUIS').click()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  expect(await page.evaluate(() => Math.max(document.documentElement.scrollWidth, ...[...document.querySelectorAll('.schermo')].map((e) => (e.scrollWidth > e.clientWidth ? 9999 : 0))))).toBeLessThanOrEqual(360)
 })
