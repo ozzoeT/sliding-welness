@@ -1,5 +1,6 @@
 import { DOMANDE } from '../../data/checkin'
 import { ANTA_PER_STATO, nomeGiorno, quando, riepilogo, settimana } from '../../state/settimana'
+import { sessioneDiOggi } from '../../state/stato'
 import { useStore } from '../../state/store'
 import './diario.css'
 
@@ -47,7 +48,7 @@ export function Diario() {
         {r.piuSpesso && (
           <p>
             <b>Più spesso ti sei sentita {r.piuSpesso}</b>
-            La scheda di Daniela ti aspetta in Movimento.
+            {sessioneDiOggi(s) ? 'Hai anche fatto la scheda di Daniela.' : 'La scheda di Daniela ti aspetta in Movimento.'}
           </p>
         )}
         <p>

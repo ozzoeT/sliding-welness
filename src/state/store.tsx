@@ -1,14 +1,14 @@
 import { createContext, useContext, useEffect, useReducer, type Dispatch, type ReactNode } from 'react'
 import { riduci, statoIniziale, type Azione, type Stato } from './stato'
 
-const CHIAVE = 'sliding-wellness-demo-v1'
+const CHIAVE = 'sliding-wellness-demo-v2'
 
 function carica(): Stato {
   try {
     const raw = localStorage.getItem(CHIAVE)
     if (raw) {
       const s = JSON.parse(raw) as Stato
-      if (s.versione === 1) return { ...statoIniziale(), ...s }
+      if (s.versione === 2) return { ...statoIniziale(), ...s }
     }
   } catch {
     // Stato salvato illeggibile: si riparte dai dati di esempio.

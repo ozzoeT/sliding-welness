@@ -78,6 +78,11 @@ button {
   }
 }
 
+.separa {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+
 /* Intestazione della demo */
 .intestazione {
   max-width: 1120px;
@@ -289,4 +294,19 @@ button {
   .perche .voce {
     grid-template-columns: 2fr 3fr;
   }
+}
+
+/* Righe con azione, usate nello studio */
+.lista-righe {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.lista-righe li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
 }

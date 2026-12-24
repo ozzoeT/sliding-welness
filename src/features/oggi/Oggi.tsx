@@ -118,12 +118,12 @@ export function Oggi({ respiro, iniziaRespiro, fermaRespiro }: Props) {
             </button>
           )}
           {bisogno === 0 && (
-            <button className="alt" onClick={() => fai({ tipo: 'scheda', scheda: 'movimento' })}>
+            <button className="alt" onClick={() => fai({ tipo: 'sezione', sezione: 'movimento' })}>
               Esercizi di Daniela
             </button>
           )}
           {bisogno === 2 && tempo === 2 && (
-            <button className="alt" onClick={() => fai({ tipo: 'scheda', scheda: 'tavola' })}>
+            <button className="alt" onClick={() => fai({ tipo: 'sezione', sezione: 'tavola' })}>
               Scegli la ricetta
             </button>
           )}
@@ -135,7 +135,7 @@ export function Oggi({ respiro, iniziaRespiro, fermaRespiro }: Props) {
       <button className="alt" onClick={() => fai({ tipo: 'rifai' })}>
         Rifai il check-in
       </button>
-      <button className="alt" onClick={() => fai({ tipo: 'scheda', scheda: 'diario' })}>
+      <button className="alt" onClick={() => fai({ tipo: 'sezione', sezione: 'diario' })}>
         Guarda la tua settimana
       </button>
     </>

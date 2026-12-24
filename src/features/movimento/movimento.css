@@ -1,0 +1,177 @@
+/* Versioni della scheda */
+.versioni {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.versioni legend {
+  font-weight: 600;
+  margin-bottom: 8px;
+  padding: 0;
+}
+.versioni label {
+  position: relative;
+  cursor: pointer;
+}
+.versioni input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.versioni label > span {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--rad);
+  padding: 10px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.versioni input:checked + span {
+  border-color: var(--accent);
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.versioni input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Esercizi */
+.esercizi {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.esercizi li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.esercizi svg {
+  width: 92px;
+  height: 56px;
+  flex: none;
+  background: var(--tint);
+}
+
+/* Percorso */
+.punti {
+  display: flex;
+  gap: 6px;
+}
+.punti i {
+  flex: 1;
+  height: 10px;
+  border-radius: var(--rad);
+  border: 1px solid var(--line);
+}
+.punti .f {
+  background: var(--deep);
+  border-color: var(--deep);
+}
+.punti .b {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.punti .r {
+  border: 2px solid var(--accent);
+}
+.orari {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.orari li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.orari button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Lettore: si apre dentro il telefono */
+.lettore {
+  position: absolute;
+  inset: 0;
+  background: var(--card);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.lettore:focus {
+  outline: none;
+}
+.video {
+  position: relative;
+  background: var(--tint);
+  height: 300px;
+  padding: 14px 16px;
+  flex: none;
+  overflow: hidden;
+}
+.video > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.video-nota {
+  position: relative;
+  font-size: 14px;
+  color: var(--soft);
+}
+.riquadri {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: flex;
+  gap: 8px;
+}
+.riquadri div {
+  width: 74px;
+  height: 92px;
+  border-radius: min(var(--rad), 12px);
+  background: var(--deep);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font: var(--fw) 30px var(--fh);
+  position: relative;
+}
+.riquadri span {
+  position: absolute;
+  bottom: 5px;
+  font: 13px Figtree, sans-serif;
+}
+.segmenti {
+  display: flex;
+  gap: 4px;
+}
+.segmenti i {
+  flex: 1;
+  height: 3px;
+  background: var(--line);
+}
+.segmenti .f {
+  background: var(--accent);
+}
+.timer {
+  font: var(--fw) 56px/1 var(--fh);
+  font-variant-numeric: tabular-nums;
+}

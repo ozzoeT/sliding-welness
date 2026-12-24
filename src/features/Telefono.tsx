@@ -1,13 +1,14 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { APERTURA_CHECKIN } from '../data/checkin'
-import { checkInCompleto, type Scheda } from '../state/stato'
+import { checkInCompleto, type Sezione } from '../state/stato'
 import { useStore } from '../state/store'
 import { Porta } from '../ui/porta/Porta'
 import { Diario } from './diario/Diario'
+import { Movimento } from './movimento/Movimento'
 import { Oggi } from './oggi/Oggi'
 import { aperturaRespiro, useRespiro } from './oggi/useRespiro'
 
-const SCHEDE: { id: Scheda; nome: string }[] = [
+const SCHEDE: { id: Sezione; nome: string }[] = [
   { id: 'oggi', nome: 'Oggi' },
   { id: 'movimento', nome: 'Movimento' },
   { id: 'tavola', nome: 'Tavola' },
@@ -27,11 +28,12 @@ function InArrivo({ nome }: { nome: string }) {
 
 export function Telefono() {
   const { s, fai } = useStore()
+  const telefono = useRef<HTMLElement>(null)
   const respiro = useRespiro(() => fai({ tipo: 'fatto' }))
   const { fase, ferma } = respiro
 
   // Il respiro si ferma se la persona cambia schermata, rifà il check-in o ricomincia la demo.
-  const valido = s.scheda === 'oggi' && checkInCompleto(s) && !s.fatto
+  const valido = s.sezione === 'oggi' && checkInCompleto(s) && !s.fatto
   useEffect(() => {
     if (fase && !valido) ferma()
   }, [fase, valido, ferma])
@@ -39,10 +41,10 @@ export function Telefono() {
   const porta = fase ? aperturaRespiro(fase) : { apertura: APERTURA_CHECKIN[s.risposte.length], durata: 1.1 }
 
   return (
-    <section className="app telefono" aria-label="App cliente">
-      <Porta {...porta} alta={!!fase} nascosta={s.scheda !== 'oggi'} stile={s.stile} />
+    <section ref={telefono} className="app telefono" aria-label="App cliente">
+      <Porta {...porta} alta={!!fase} nascosta={s.sezione !== 'oggi'} stile={s.stile} />
       <div className="corpo">
-        {s.scheda === 'oggi' ? (
+        {s.sezione === 'oggi' ? (
           <Oggi
             respiro={fase}
             iniziaRespiro={() => {
@@ -51,18 +53,20 @@ export function Telefono() {
             }}
             fermaRespiro={ferma}
           />
-        ) : s.scheda === 'diario' ? (
+        ) : s.sezione === 'movimento' ? (
+          <Movimento telefono={telefono} />
+        ) : s.sezione === 'diario' ? (
           <Diario />
         ) : (
-          <InArrivo nome={SCHEDE.find((x) => x.id === s.scheda)!.nome} />
+          <InArrivo nome={SCHEDE.find((x) => x.id === s.sezione)!.nome} />
         )}
       </div>
       <nav className="nav" aria-label="Sezioni">
         {SCHEDE.map((x) => (
           <button
             key={x.id}
-            aria-current={s.scheda === x.id ? 'page' : undefined}
-            onClick={() => fai({ tipo: 'scheda', scheda: x.id })}
+            aria-current={s.sezione === x.id ? 'page' : undefined}
+            onClick={() => fai({ tipo: 'sezione', sezione: x.id })}
           >
             {x.nome}
           </button>

@@ -23,7 +23,7 @@ describe('check-in', () => {
 
   it('segna il gesto nel diario una volta sola', () => {
     const s = esegui(rispondi(0), rispondi(0), rispondi(0), { tipo: 'fatto' }, { tipo: 'fatto' })
-    expect(s.diario.filter((v) => v.giorniFa === 0)).toEqual([{ giorniFa: 0, testo: 'Sciogli le spalle' }])
+    expect(s.diario.filter((v) => v.giorniFa === 0)).toEqual([{ giorniFa: 0, testo: 'Sciogli le spalle', tipo: 'gesto' }])
   })
 
   it('rifare il check-in toglie il gesto di oggi dal diario', () => {

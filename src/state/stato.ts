@@ -1,34 +1,61 @@
 import { DOMANDE, GESTI, type Gesto } from '../data/checkin'
-import { DIARIO_INIZIALE, MESSAGGIO_INIZIALE, type VoceDiario } from '../data/persone'
+import { giriDi, type Percezione, type Versione } from '../data/esercizi'
+import { PERCORSO } from '../data/orari'
+import {
+  DIARIO_INIZIALE,
+  MESSAGGIO_INIZIALE,
+  SCHEDA_INIZIALE,
+  SESSIONI_ESEMPIO,
+  type SessioneCasa,
+  type VoceDiario,
+} from '../data/persone'
 
 export type Stile = 'a' | 'b' | 'c'
 export type Vista = 'cliente' | 'daniela'
-export type Scheda = 'oggi' | 'movimento' | 'tavola' | 'diario'
+export type Sezione = 'oggi' | 'movimento' | 'tavola' | 'diario'
+
+export interface Prenotazione {
+  orario: string
+  /** Come sul sito: prima è una richiesta di disponibilità, poi Daniela la conferma. */
+  stato: 'richiesta' | 'confermata'
+}
 
 export interface Stato {
-  versione: 1
+  versione: 2
   stile: Stile
   /** Vista mostrata sotto i 1000 px. Sopra, cliente e Daniela sono affiancati. */
   vista: Vista
-  scheda: Scheda
+  sezione: Sezione
   /** Indici delle risposte al check-in, da 0 a 3. */
   risposte: number[]
   fatto: boolean
   condiviso: boolean
   messaggio: string
   diario: VoceDiario[]
+  /** Scheda a casa scelta da Daniela. */
+  casa: { esercizi: number[]; nuova: boolean; inPausa: boolean }
+  /** Versione scelta dalla persona: cambia il numero di giri. */
+  versioneScheda: Versione
+  sessioni: SessioneCasa[]
+  prenotazioni: Prenotazione[]
+  sessione0: boolean
 }
 
 export const statoIniziale = (): Stato => ({
-  versione: 1,
+  versione: 2,
   stile: 'a',
   vista: 'cliente',
-  scheda: 'oggi',
+  sezione: 'oggi',
   risposte: [],
   fatto: false,
   condiviso: false,
   messaggio: MESSAGGIO_INIZIALE,
   diario: DIARIO_INIZIALE.map((v) => ({ ...v })),
+  casa: { esercizi: [...SCHEDA_INIZIALE], nuova: false, inPausa: false },
+  versioneScheda: 'media',
+  sessioni: SESSIONI_ESEMPIO.map((x) => ({ ...x })),
+  prenotazioni: [],
+  sessione0: false,
 })
 
 export type Azione =
@@ -37,10 +64,17 @@ export type Azione =
   | { tipo: 'rifai' }
   | { tipo: 'fatto' }
   | { tipo: 'condividi' }
-  | { tipo: 'scheda'; scheda: Scheda }
+  | { tipo: 'sezione'; sezione: Sezione }
   | { tipo: 'stile'; stile: Stile }
   | { tipo: 'vista'; vista: Vista }
   | { tipo: 'ricomincia' }
+  | { tipo: 'versioneScheda'; versione: Versione }
+  | { tipo: 'salvaSessione'; fatti: number; percezione: Percezione | null; fastidio: boolean; esercizioFastidio: number | null }
+  | { tipo: 'prenota'; orario: string }
+  | { tipo: 'annullaPrenotazione'; orario: string }
+  | { tipo: 'conferma'; orario: string }
+  | { tipo: 'riattiva' }
+  | { tipo: 'sessione0' }
 
 export function riduci(s: Stato, a: Azione): Stato {
   switch (a.tipo) {
@@ -54,25 +88,65 @@ export function riduci(s: Stato, a: Azione): Stato {
       return { ...s, risposte: s.risposte.slice(0, -1) }
     case 'rifai': {
       // Il gesto segnato oggi esce dal diario: il check-in riparte da zero.
-      const diario = s.fatto ? s.diario.slice(1) : s.diario
+      const i = s.fatto ? s.diario.findIndex((v) => v.giorniFa === 0 && v.tipo === 'gesto') : -1
+      const diario = i < 0 ? s.diario : s.diario.filter((_, j) => j !== i)
       return { ...s, risposte: [], fatto: false, condiviso: false, diario }
     }
     case 'fatto': {
       const g = gestoDelGiorno(s)
       if (!g || s.fatto) return s
-      return { ...s, fatto: true, diario: [{ giorniFa: 0, testo: g.titolo }, ...s.diario] }
+      return { ...s, fatto: true, diario: [{ giorniFa: 0, testo: g.titolo, tipo: 'gesto' }, ...s.diario] }
     }
     case 'condividi':
       // Si condivide solo un gesto fatto, e solo per scelta della persona.
       return s.fatto ? { ...s, condiviso: !s.condiviso } : s
-    case 'scheda':
-      return { ...s, scheda: a.scheda }
+    case 'sezione':
+      return { ...s, sezione: a.sezione }
     case 'stile':
       return { ...s, stile: a.stile }
     case 'vista':
       return { ...s, vista: a.vista }
     case 'ricomincia':
       return { ...statoIniziale(), stile: s.stile, vista: s.vista }
+    case 'versioneScheda':
+      return { ...s, versioneScheda: a.versione }
+    case 'salvaSessione': {
+      if (s.casa.inPausa) return s
+      const totale = s.casa.esercizi.length * giriDi(s.versioneScheda)
+      const sessione: SessioneCasa = {
+        giorniFa: 0,
+        fatti: Math.min(Math.max(a.fatti, 0), totale),
+        totale,
+        versione: s.versioneScheda,
+        percezione: a.fastidio ? null : a.percezione,
+        fastidio: a.fastidio,
+        esercizioFastidio: a.fastidio ? a.esercizioFastidio : null,
+      }
+      return {
+        ...s,
+        sessioni: [...s.sessioni, sessione],
+        // Un fastidio mette in pausa la scheda finché Daniela non la riattiva.
+        casa: { ...s.casa, nuova: false, inPausa: a.fastidio },
+        diario: [
+          { giorniFa: 0, testo: a.fastidio ? 'Sessione a casa, interrotta' : 'Sessione a casa con la scheda di Daniela', tipo: 'sessione' },
+          ...s.diario,
+        ],
+      }
+    }
+    case 'prenota':
+      if (daPrenotare(s) <= 0 || s.prenotazioni.some((p) => p.orario === a.orario)) return s
+      return { ...s, prenotazioni: [...s.prenotazioni, { orario: a.orario, stato: 'richiesta' }] }
+    case 'annullaPrenotazione':
+      return { ...s, prenotazioni: s.prenotazioni.filter((p) => p.orario !== a.orario) }
+    case 'conferma':
+      return {
+        ...s,
+        prenotazioni: s.prenotazioni.map((p) => (p.orario === a.orario ? { ...p, stato: 'confermata' } : p)),
+      }
+    case 'riattiva':
+      return { ...s, casa: { ...s.casa, inPausa: false } }
+    case 'sessione0':
+      return { ...s, sessione0: !s.sessione0 }
   }
 }
 
@@ -93,3 +167,9 @@ export function condivisoConDaniela(s: Stato): { stato: string; bisogno: string;
     gesto: g.titolo,
   }
 }
+
+/** Lezioni del percorso ancora da chiedere: le richieste in attesa contano già. */
+export const daPrenotare = (s: Stato) => PERCORSO.lezioni - PERCORSO.fatte - s.prenotazioni.length
+
+/** L'ultima sessione a casa fatta oggi, se c'è. */
+export const sessioneDiOggi = (s: Stato) => s.sessioni.findLast((x) => x.giorniFa === 0) ?? null
