@@ -4,9 +4,10 @@ export default defineConfig({
   testDir: 'tests/e2e',
   use: { baseURL: 'http://localhost:4173/sliding-welness/' },
   webServer: {
-    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
-    url: 'http://localhost:4173/sliding-welness/',
+    // Build normale su :4173, build protetta da password su :4175.
+    command: 'node scripts/serve-e2e.mjs',
+    url: 'http://localhost:4175/sliding-welness/',
     reuseExistingServer: true,
-    timeout: 120_000,
+    timeout: 180_000,
   },
 })

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Sliding Wellness · anteprima riservata</title>
+<style id="stile-ingresso">
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#e4e6e3;color:#18211e;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
+  main{width:100%;max-width:400px;background:#fbfcfb;border-radius:4px;overflow:hidden}
+  .porta{height:120px;background:#cfd6d2;position:relative;display:flex;justify-content:space-between}
+  .porta i{width:50%;background:#1f3a33;padding:6px;display:block}
+  .porta i::after{content:"";display:block;height:100%;background:#8fa69f}
+  form{padding:26px 22px;display:grid;gap:14px}
+  h1{font:400 30px/1.1 Georgia,serif;margin:0}
+  p{margin:0}
+  .sm{font-size:14px;color:#56605c}
+  label{font-weight:600}
+  input[type=password]{width:100%;font:inherit;font-size:16px;padding:12px;border:1.5px solid #d3d8d5;border-radius:4px;background:#fff;color:inherit;min-height:48px}
+  .ricorda{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}
+  .ricorda input{width:22px;height:22px;accent-color:#1f3a33}
+  button{font:inherit;font-weight:600;min-height:48px;border:0;border-radius:4px;background:#1f3a33;color:#fff;cursor:pointer}
+  button[disabled]{opacity:.6;cursor:progress}
+  :focus-visible{outline:3px solid #7d6037;outline-offset:2px}
+  .errore{color:#8a2c1b;font-weight:600;min-height:1.5em}
+</style>
+</head>
+<body>
+<main id="ingresso">
+  <div class="porta" aria-hidden="true"><i></i><i></i></div>
+  <form id="modulo" novalidate>
+    <div>
+      <h1>Sliding Wellness</h1>
+      <p class="sm" style="margin-top:6px">Anteprima riservata. Inserisci la password che hai ricevuto.</p>
+    </div>
+    <div style="display:grid;gap:6px">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required autofocus aria-describedby="errore">
+    </div>
+    <label class="ricorda"><input id="ricorda" type="checkbox">Ricordami su questo dispositivo</label>
+    <button id="entra" type="submit">Entra</button>
+    <p id="errore" class="errore" role="alert"></p>
+  </form>
+</main>
+<script>
+(() => {
+  const CHIAVE = 'sliding-wellness-ingresso'
+  const $ = (id) => document.getElementById(id)
+  const daB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
+  const aB64 = (u8) => btoa(String.fromCharCode(...u8))
+  let pacchetto = null
+
+  async function carica() {
+    if (!pacchetto) {
+      const r = await fetch('app.cifrata.json', { cache: 'no-store' })
+      if (!r.ok) throw new Error('rete')
+      pacchetto = await r.json()
+    }
+    return pacchetto
+  }
+
+  async function deriva(password, p) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey'])
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: daB64(p.sale), iterations: p.iterazioni, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, true, ['decrypt'])
+  }
+
+  async function apri(k, p) {
+    const dec = async (x) => new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: daB64(x.iv) }, k, daB64(x.dati)))
+    // Se la chiave è sbagliata, decrypt fallisce qui: nulla viene mostrato.
+    const js = await dec(p.parti.js)
+    const css = await dec(p.parti.css)
+    $('ingresso').remove()
+    $('stile-ingresso').remove()
+    const stile = document.createElement('style')
+    stile.textContent = css
+    document.head.append(stile)
+    const root = document.createElement('div')
+    root.id = 'root'
+    document.body.append(root)
+    document.title = 'Sliding Wellness · concept'
+    const s = document.createElement('script')
+    s.type = 'module'
+    s.src = URL.createObjectURL(new Blob([js], { type: 'text/javascript' }))
+    document.body.append(s)
+  }
+
+  // Chiave ricordata: vale solo per questa build (stesso sale).
+  async function riprova() {
+    const salvata = localStorage.getItem(CHIAVE) || sessionStorage.getItem(CHIAVE)
+    if (!salvata) return
+    try {
+      const { sale, k } = JSON.parse(salvata)
+      const p = await carica()
+      if (sale !== p.sale) throw new Error('build cambiata')
+      const chiave = await crypto.subtle.importKey('raw', daB64(k), 'AES-GCM', false, ['decrypt'])
+      await apri(chiave, p)
+    } catch {
+      localStorage.removeItem(CHIAVE)
+      sessionStorage.removeItem(CHIAVE)
+    }
+  }
+
+  $('modulo').addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const pw = $('password').value
+    if (!pw) {
+      $('errore').textContent = 'Scrivi la password.'
+      return $('password').focus()
+    }
+    $('entra').disabled = true
+    $('entra').textContent = 'Apro…'
+    $('errore').textContent = ''
+    try {
+      const p = await carica()
+      const k = await deriva(pw, p)
+      const raw = new Uint8Array(await crypto.subtle.exportKey('raw', k))
+      const dove = $('ricorda').checked ? localStorage : sessionStorage
+      await apri(k, p)
+      dove.setItem(CHIAVE, JSON.stringify({ sale: p.sale, k: aB64(raw) }))
+    } catch (err) {
+      $('entra').disabled = false
+      $('entra').textContent = 'Entra'
+      $('errore').textContent = err && err.name === 'OperationError' ? 'Password non corretta.' : 'Non riesco a caricare la demo. Riprova tra poco.'
+      $('password').select()
+      $('password').focus()
+    }
+  })
+
+  riprova()
+})()
+</script>
+</body>
+</html>

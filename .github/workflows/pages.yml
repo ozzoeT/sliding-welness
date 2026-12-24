@@ -26,6 +26,10 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # Cifra la demo con la password del secret SITE_PASSWORD. Senza secret il job si ferma e non pubblica nulla.
+      - run: node scripts/proteggi.mjs dist
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
