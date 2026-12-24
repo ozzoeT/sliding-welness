@@ -134,7 +134,7 @@ export function Movimento({ telefono }: { telefono: RefObject<HTMLElement | null
                   )}
                 </span>
                 {p ? (
-                  <button className="alt" onClick={() => fai({ tipo: 'annullaPrenotazione', orario: o.id })}>
+                  <button className="alt" onClick={() => fai({ tipo: 'annullaPrenotazione', orario: o.id, etichetta: o.etichetta })}>
                     Annulla
                   </button>
                 ) : (

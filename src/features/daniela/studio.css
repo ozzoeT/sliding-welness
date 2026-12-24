@@ -1,0 +1,140 @@
+.duo {
+  display: grid;
+  gap: 24px;
+}
+@media (min-width: 1000px) {
+  .duo {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.colonna {
+  display: grid;
+  gap: 22px;
+  align-content: start;
+}
+.riga {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Grafico delle sessioni a casa */
+.grafico {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 2px;
+  margin-top: 12px;
+}
+.grafico button {
+  padding: 0;
+  min-height: 0;
+  border-radius: 0;
+  display: grid;
+  grid-template-rows: 96px 24px 22px;
+  justify-items: center;
+  align-items: center;
+  font-size: 13px;
+  color: var(--soft);
+}
+.grafico span {
+  white-space: nowrap;
+}
+.grafico u {
+  align-self: end;
+  height: 100%;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+}
+.grafico u i {
+  width: min(22px, 60%);
+  background: var(--glass);
+  border-radius: 4px 4px 0 0;
+}
+.grafico [aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.grafico [aria-pressed='true'] u i {
+  background: var(--fg);
+}
+.grafico em {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  font: 700 13px/14px Figtree, sans-serif;
+  font-style: normal;
+  text-align: center;
+  color: var(--ink);
+}
+
+/* Scheda componibile */
+.scegli {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0;
+}
+.scegli button {
+  border: 1px solid var(--line);
+  padding: 6px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.25;
+}
+.scegli button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--tint);
+  font-weight: 600;
+}
+.scegli svg {
+  display: block;
+  width: 100%;
+  height: 62px;
+}
+.studio button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Messaggio */
+textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  padding: 12px;
+  min-height: 84px;
+}
+
+/* Posti liberi */
+.spunta {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+}
+.spunta input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--btn);
+  flex: none;
+}
+.candidate {
+  margin: 8px 0 12px;
+  padding-left: 22px;
+}
+.candidate li {
+  padding: 4px 0;
+  color: var(--soft);
+}
+.candidate .on {
+  color: var(--ink);
+  font-weight: 600;
+}

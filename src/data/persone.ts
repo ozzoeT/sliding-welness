@@ -49,3 +49,36 @@ export const SESSIONI_ESEMPIO: SessioneCasa[] = [
   { giorniFa: 6, fatti: 2, totale: 8, versione: 'media', percezione: null, fastidio: true, esercizioFastidio: 1 },
   { giorniFa: 2, fatti: 8, totale: 8, versione: 'media', percezione: 'giusta', fastidio: false, esercizioFastidio: null },
 ]
+
+/** Altre clienti di Daniela, per i posti che si liberano. Dati di esempio. */
+export interface Candidata {
+  nome: string
+  /** Lezioni ancora da usare nel percorso. */
+  lezioni: number
+  /** Fra quanti giorni scadono le lezioni; null se non scadono a breve. */
+  scadeTraGiorni: number | null
+  /** Giorni dall'ultima lezione o dall'ultimo check-in. */
+  assenteDa: number
+  nota: string
+}
+
+export const CANDIDATE: Candidata[] = [
+  { nome: 'Marta', lezioni: 2, scadeTraGiorni: null, assenteDa: 9, nota: '2 lezioni, manca da 9 giorni' },
+  { nome: 'Paolo', lezioni: 0, scadeTraGiorni: null, assenteDa: 21, nota: 'percorso finito, da ricontattare' },
+  { nome: 'Carla', lezioni: 1, scadeTraGiorni: 6, assenteDa: 4, nota: '1 lezione, scade tra 6 giorni' },
+]
+
+export const POSTI_INIZIALI = [{ id: 'oggi-16', etichetta: 'oggi alle 16:00' }]
+
+export const DA_RISENTIRE = [
+  { nome: 'Marta', nota: '9 giorni senza check-in, 2 lezioni da usare' },
+  { nome: 'Paolo', nota: 'Ha finito il percorso da 4, nessun rinnovo' },
+]
+
+export const AGENDA_OGGI = [
+  { ora: '9:30', nome: 'Elena', cosa: 'Reformer 1:1' },
+  { ora: '11:00', nome: 'Sara', cosa: 'Educazione alimentare' },
+  { ora: '13:00', nome: 'Luca', cosa: 'Reformer 1:1' },
+  { ora: '18:30', nome: 'Nadia', cosa: 'Reformer 1:1' },
+  { ora: '19:30', nome: 'Irene', cosa: 'Reformer 1:1' },
+]

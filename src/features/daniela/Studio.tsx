@@ -1,33 +1,19 @@
-import { ESERCIZI } from '../../data/esercizi'
-import { prossimiOrari } from '../../data/orari'
-import { CLIENTE } from '../../data/persone'
-import { condivisoConDaniela, sessioneDiOggi, type Stato } from '../../state/stato'
+import { prossimiOrari, PERCORSO } from '../../data/orari'
+import { AGENDA_OGGI, CLIENTE, DA_RISENTIRE } from '../../data/persone'
+import { riepilogoLezione } from '../../state/daniela'
 import { useStore } from '../../state/store'
-
-/** Le tre righe da leggere prima della lezione. */
-export function riepilogoLezione(s: Stato): string[] {
-  const c = condivisoConDaniela(s)
-  const h = sessioneDiOggi(s)
-  const righe = [c ? `Oggi si sente ${c.stato} e ha bisogno di ${c.bisogno}. Ha fatto «${c.gesto}».` : 'Oggi non ha condiviso il check-in.']
-  if (!h) return [...righe, 'Non ha ancora fatto la scheda a casa.', 'Chiedile se ha trovato il tempo.']
-  righe.push(
-    `A casa: versione ${h.versione}, ${h.fatti} esercizi su ${h.totale}${h.percezione ? `, sessione ${h.percezione}` : ''}.`,
-  )
-  if (h.fastidio)
-    righe.push(
-      `Ha segnalato un fastidio${h.esercizioFastidio !== null ? ` in «${ESERCIZI[h.esercizioFastidio].nome}»` : ''}: parti da lì. La scheda è in pausa.`,
-    )
-  else if (h.percezione === 'faticosa') righe.push('Valuta una scheda più corta.')
-  else if (h.percezione === 'leggera') righe.push('Puoi aggiungere un esercizio.')
-  else righe.push('Il carico va bene, puoi mantenerlo.')
-  return righe
-}
+import { Grafico } from './Grafico'
+import { Messaggio } from './Messaggio'
+import { PostiLiberi } from './PostiLiberi'
+import { SchedaComponibile } from './SchedaComponibile'
+import './studio.css'
 
 export function Studio() {
   const { s, fai } = useStore()
   const orari = prossimiOrari()
   const etichetta = (id: string) => orari.find((o) => o.id === id)?.etichetta ?? id
   const attesa = s.prenotazioni.filter((p) => p.stato === 'richiesta')
+  const confermate = s.prenotazioni.filter((p) => p.stato === 'confermata')
 
   return (
     <section className="app studio" aria-label="Vista di Daniela">
@@ -38,12 +24,12 @@ export function Studio() {
         </div>
         <div className="numeri">
           <div>
-            <b>4</b>
+            <b>{AGENDA_OGGI.length}</b>
             <span>lezioni oggi</span>
           </div>
           <div>
-            <b>{2 + s.prenotazioni.length}</b>
-            <span>nuove prenotazioni</span>
+            <b>{attesa.length}</b>
+            <span>da confermare</span>
           </div>
           <div>
             <b>{1 + Number(s.sessione0)}</b>
@@ -51,50 +37,93 @@ export function Studio() {
           </div>
         </div>
       </div>
-      <div className="corpo">
-        <div>
-          <h3 style={{ fontSize: 21 }}>{CLIENTE.nome}</h3>
-          <p className="sm">Reformer, 5 lezioni su 8</p>
-        </div>
-        <div className="note" role="status">
-          <h3>Prima della lezione, in 20 secondi</h3>
-          {riepilogoLezione(s).map((r) => (
-            <p key={r} style={{ marginTop: 8 }}>
-              {r}
+      <div className="corpo duo">
+        <div className="colonna">
+          <div>
+            <h3 style={{ fontSize: 21 }}>{CLIENTE.nome}</h3>
+            <p className="sm">
+              {PERCORSO.nome}, {PERCORSO.fatte} lezioni su {PERCORSO.lezioni}
             </p>
-          ))}
-          {s.casa.inPausa && (
-            <button className="go" style={{ marginTop: 12 }} onClick={() => fai({ tipo: 'riattiva' })}>
-              Riattiva la scheda
-            </button>
-          )}
+            <div className="note" role="status" style={{ marginTop: 12 }}>
+              <h3>Prima della lezione, in 20 secondi</h3>
+              {riepilogoLezione(s).map((r) => (
+                <p key={r} style={{ marginTop: 8 }}>
+                  {r}
+                </p>
+              ))}
+              {s.casa.inPausa && (
+                <button className="go" style={{ marginTop: 12 }} onClick={() => fai({ tipo: 'riattiva' })}>
+                  Riattiva la scheda
+                </button>
+              )}
+            </div>
+            {confermate.map((p) => (
+              <p className="riga" key={p.orario}>
+                <span className="tag">Confermata</span> {etichetta(p.orario)}
+              </p>
+            ))}
+          </div>
+
+          <Grafico />
+          {/* La chiave fa ripartire la bozza quando la scheda cambia, anche con «Ricomincia la demo». */}
+          <SchedaComponibile key={s.casa.esercizi.join()} />
+          <Messaggio />
         </div>
 
-        {(attesa.length > 0 || s.sessione0) && (
+        <div className="colonna">
+          {(attesa.length > 0 || s.sessione0) && (
+            <div>
+              <h3 style={{ fontSize: 21 }}>Da confermare</h3>
+              <ul className="lista-righe">
+                {attesa.map((p) => (
+                  <li key={p.orario}>
+                    <span>
+                      <span className="tag">Reformer 1:1</span> {CLIENTE.nome}, {etichetta(p.orario)}
+                    </span>
+                    <button className="go" onClick={() => fai({ tipo: 'conferma', orario: p.orario })}>
+                      Conferma
+                    </button>
+                  </li>
+                ))}
+                {s.sessione0 && (
+                  <li>
+                    <span>
+                      <span className="tag">Sessione 0</span> {CLIENTE.nome} vuole parlare del percorso
+                    </span>
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
+          <PostiLiberi />
           <div>
-            <h3 style={{ fontSize: 21 }}>Da confermare</h3>
+            <h3 style={{ fontSize: 21 }}>Da risentire</h3>
             <ul className="lista-righe">
-              {attesa.map((p) => (
-                <li key={p.orario}>
+              {DA_RISENTIRE.map((x) => (
+                <li key={x.nome}>
                   <span>
-                    <span className="tag">Reformer 1:1</span> {CLIENTE.nome}, {etichetta(p.orario)}
+                    <b>{x.nome}</b>
+                    <br />
+                    <span className="sm">{x.nota}</span>
                   </span>
-                  <button className="go" onClick={() => fai({ tipo: 'conferma', orario: p.orario })}>
-                    Conferma
-                  </button>
                 </li>
               ))}
-              {s.sessione0 && (
-                <li>
-                  <span>
-                    <span className="tag">Sessione 0</span> {CLIENTE.nome} vuole parlare del percorso
-                  </span>
-                </li>
-              )}
             </ul>
           </div>
-        )}
-        <p className="sm">Grafico delle sessioni a casa, scheda componibile, messaggi e posti liberi arrivano nella tappa 4.</p>
+          <div>
+            <h3 style={{ fontSize: 21 }}>Oggi al Lab</h3>
+            <ul className="lista-righe">
+              {AGENDA_OGGI.map((x) => (
+                <li key={x.ora}>
+                  <span>
+                    <b>{x.ora}</b> {x.nome}
+                  </span>
+                  <span className="sm">{x.cosa}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
   )

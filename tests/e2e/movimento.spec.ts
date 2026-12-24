@@ -63,7 +63,7 @@ test('un fastidio mette in pausa la scheda finché Daniela non la riattiva', asy
   await expect(t.getByText('Scheda in pausa')).toBeVisible()
   await expect(t.getByRole('button', { name: /^Inizia|^Rifai la sessione/ })).toHaveCount(0)
   await expect(studio(page)).toContainText('Ha segnalato un fastidio in «Ponte»: parti da lì. La scheda è in pausa.')
-  await studio(page).getByRole('button', { name: 'Riattiva la scheda' }).click()
+  await studio(page).getByRole('button', { name: 'Riattiva la scheda', exact: true }).click()
   await expect(t.getByRole('button', { name: 'Rifai la sessione' })).toBeVisible()
 })
 

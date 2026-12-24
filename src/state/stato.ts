@@ -1,9 +1,11 @@
 import { DOMANDE, GESTI, type Gesto } from '../data/checkin'
 import { giriDi, type Percezione, type Versione } from '../data/esercizi'
 import { PERCORSO } from '../data/orari'
+import { candidateLibere } from './posti'
 import {
   DIARIO_INIZIALE,
   MESSAGGIO_INIZIALE,
+  POSTI_INIZIALI,
   SCHEDA_INIZIALE,
   SESSIONI_ESEMPIO,
   type SessioneCasa,
@@ -20,8 +22,15 @@ export interface Prenotazione {
   stato: 'richiesta' | 'confermata'
 }
 
+export interface PostoLibero {
+  id: string
+  etichetta: string
+  /** 0 = non ancora proposto; n = proposto alla n-esima candidata in ordine. */
+  propostoA: number
+}
+
 export interface Stato {
-  versione: 2
+  versione: 3
   stile: Stile
   /** Vista mostrata sotto i 1000 px. Sopra, cliente e Daniela sono affiancati. */
   vista: Vista
@@ -39,10 +48,14 @@ export interface Stato {
   sessioni: SessioneCasa[]
   prenotazioni: Prenotazione[]
   sessione0: boolean
+  /** Vista Daniela: proporre da soli i posti che si liberano. */
+  autoProposta: boolean
+  postiLiberi: PostoLibero[]
+  riempiti: { nome: string; etichetta: string }[]
 }
 
 export const statoIniziale = (): Stato => ({
-  versione: 2,
+  versione: 3,
   stile: 'a',
   vista: 'cliente',
   sezione: 'oggi',
@@ -56,6 +69,9 @@ export const statoIniziale = (): Stato => ({
   sessioni: SESSIONI_ESEMPIO.map((x) => ({ ...x })),
   prenotazioni: [],
   sessione0: false,
+  autoProposta: true,
+  postiLiberi: POSTI_INIZIALI.map((p) => ({ ...p, propostoA: 1 })),
+  riempiti: [],
 })
 
 export type Azione =
@@ -71,10 +87,15 @@ export type Azione =
   | { tipo: 'versioneScheda'; versione: Versione }
   | { tipo: 'salvaSessione'; fatti: number; percezione: Percezione | null; fastidio: boolean; esercizioFastidio: number | null }
   | { tipo: 'prenota'; orario: string }
-  | { tipo: 'annullaPrenotazione'; orario: string }
+  | { tipo: 'annullaPrenotazione'; orario: string; etichetta?: string }
   | { tipo: 'conferma'; orario: string }
   | { tipo: 'riattiva' }
   | { tipo: 'sessione0' }
+  | { tipo: 'inviaScheda'; esercizi: number[] }
+  | { tipo: 'inviaMessaggio'; testo: string }
+  | { tipo: 'autoProposta' }
+  | { tipo: 'proponi'; posto: string }
+  | { tipo: 'accetta'; posto: string }
 
 export function riduci(s: Stato, a: Azione): Stato {
   switch (a.tipo) {
@@ -135,9 +156,19 @@ export function riduci(s: Stato, a: Azione): Stato {
     }
     case 'prenota':
       if (daPrenotare(s) <= 0 || s.prenotazioni.some((p) => p.orario === a.orario)) return s
-      return { ...s, prenotazioni: [...s.prenotazioni, { orario: a.orario, stato: 'richiesta' }] }
-    case 'annullaPrenotazione':
-      return { ...s, prenotazioni: s.prenotazioni.filter((p) => p.orario !== a.orario) }
+      return {
+        ...s,
+        prenotazioni: [...s.prenotazioni, { orario: a.orario, stato: 'richiesta' }],
+        postiLiberi: s.postiLiberi.filter((p) => p.id !== a.orario),
+      }
+    case 'annullaPrenotazione': {
+      const era = s.prenotazioni.find((p) => p.orario === a.orario)
+      const prenotazioni = s.prenotazioni.filter((p) => p.orario !== a.orario)
+      // Solo una lezione confermata occupava un posto: annullarla lo libera per qualcun altro.
+      if (era?.stato !== 'confermata' || !a.etichetta) return { ...s, prenotazioni }
+      const primo = s.autoProposta && candidateLibere(s.riempiti.map((r) => r.nome)).length ? 1 : 0
+      return { ...s, prenotazioni, postiLiberi: [{ id: a.orario, etichetta: a.etichetta, propostoA: primo }, ...s.postiLiberi] }
+    }
     case 'conferma':
       return {
         ...s,
@@ -147,6 +178,41 @@ export function riduci(s: Stato, a: Azione): Stato {
       return { ...s, casa: { ...s.casa, inPausa: false } }
     case 'sessione0':
       return { ...s, sessione0: !s.sessione0 }
+    case 'inviaScheda':
+      if (!a.esercizi.length) return s
+      // Una scheda nuova riattiva anche quella in pausa: Daniela ha già tenuto conto del fastidio.
+      return { ...s, casa: { esercizi: [...a.esercizi], nuova: true, inPausa: false } }
+    case 'inviaMessaggio': {
+      const t = a.testo.trim()
+      return t ? { ...s, messaggio: t } : s
+    }
+    case 'autoProposta': {
+      const on = !s.autoProposta
+      const ci = candidateLibere(s.riempiti.map((r) => r.nome)).length > 0
+      return {
+        ...s,
+        autoProposta: on,
+        postiLiberi: on && ci ? s.postiLiberi.map((p) => ({ ...p, propostoA: p.propostoA || 1 })) : s.postiLiberi,
+      }
+    }
+    case 'proponi': {
+      const n = candidateLibere(s.riempiti.map((r) => r.nome)).length
+      return {
+        ...s,
+        postiLiberi: s.postiLiberi.map((p) => (p.id === a.posto ? { ...p, propostoA: Math.min(p.propostoA + 1, n) } : p)),
+      }
+    }
+    case 'accetta': {
+      const posto = s.postiLiberi.find((p) => p.id === a.posto)
+      const c = posto && candidateLibere(s.riempiti.map((r) => r.nome))[posto.propostoA - 1]
+      if (!posto || !c) return s
+      return {
+        ...s,
+        riempiti: [{ nome: c.nome, etichetta: posto.etichetta }, ...s.riempiti],
+        // La lista delle candidate è cambiata: gli altri posti ripartono dalla prima.
+        postiLiberi: s.postiLiberi.filter((p) => p !== posto).map((p) => (p.propostoA ? { ...p, propostoA: 1 } : p)),
+      }
+    }
   }
 }
 
