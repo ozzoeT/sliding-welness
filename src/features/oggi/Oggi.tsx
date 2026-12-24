@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { DOMANDE } from '../../data/checkin'
 import { CLIENTE } from '../../data/persone'
-import { gestoDelGiorno } from '../../state/stato'
+import { gestoDelGiorno, sintesiBussola } from '../../state/stato'
 import { useStore } from '../../state/store'
 import type { FaseRespiro } from './useRespiro'
 
@@ -79,6 +79,7 @@ export function Oggi({ respiro, iniziaRespiro, fermaRespiro }: Props) {
   const g = gestoDelGiorno(s)!
   const [, bisogno, tempo] = s.risposte
   const conRespiro = bisogno === 1 && tempo === 0
+  const bussola = sintesiBussola(s)
 
   return (
     <>
@@ -88,6 +89,11 @@ export function Oggi({ respiro, iniziaRespiro, fermaRespiro }: Props) {
           {g.titolo}
         </h2>
         <p>{g.testo}</p>
+        {bussola && (
+          <p className="sm" style={{ marginTop: 10 }}>
+            <b>Dalla tua bussola.</b> {bussola.microPasso}
+          </p>
+        )}
       </div>
       {s.fatto ? (
         <>

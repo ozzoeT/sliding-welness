@@ -4,6 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('./')
   await page.evaluate(() => localStorage.clear())
   await page.reload()
+  await page.getByRole('button', { name: 'Salta per ora' }).click()
 })
 
 test('la settimana conta i ritorni e il check-in di oggi entra subito', async ({ page }) => {

@@ -138,3 +138,22 @@ textarea {
   color: var(--ink);
   font-weight: 600;
 }
+
+.con-bussola {
+  flex-wrap: wrap;
+}
+.bussola-daniela {
+  flex-basis: 100%;
+  margin: 8px 0 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  font-size: 14px;
+}
+.bussola-daniela dt {
+  font-weight: 600;
+  color: var(--accent);
+}
+.bussola-daniela dd {
+  margin: 0;
+}

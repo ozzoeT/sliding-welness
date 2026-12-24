@@ -1,0 +1,73 @@
+.tre-passi {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 10px;
+}
+.tre-passi li b,
+.tre-passi li span {
+  display: block;
+}
+.scelte {
+  display: grid;
+  gap: 8px;
+}
+.scelte button {
+  background: var(--tint);
+  text-align: left;
+  font-weight: 600;
+  min-height: 52px;
+  border: 1px solid transparent;
+}
+.scelte button[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.scelte button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.contatore {
+  font: var(--fw) 28px/1 var(--fh);
+  font-variant-numeric: tabular-nums;
+}
+.sintesi {
+  margin: 0;
+  display: grid;
+}
+.sintesi > div {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.sintesi dt {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.sintesi dd {
+  margin: 4px 0 0;
+}
+.chiavi {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chiavi span {
+  border: 1px solid var(--line);
+  border-radius: var(--rad);
+  padding: 2px 10px;
+  font-size: 14px;
+}
+.campo {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  min-height: 48px;
+  border: 1.5px solid var(--line);
+  border-radius: min(var(--rad), 12px);
+  background: var(--card);
+  padding: 10px 12px;
+}

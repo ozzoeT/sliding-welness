@@ -8,6 +8,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('./')
   await page.evaluate(() => localStorage.clear())
   await page.reload()
+  await page.getByRole('button', { name: 'Salta per ora' }).click()
 })
 
 test('scenario della demo: Giulia condivide, Daniela vede, risponde e la scheda arriva', async ({ page }) => {

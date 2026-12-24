@@ -1,3 +1,4 @@
+import { AREE } from '../data/bussola'
 import { DOMANDE, GESTI, type Gesto } from '../data/checkin'
 import { giriDi, type Percezione, type Versione } from '../data/esercizi'
 import { PERCORSO } from '../data/orari'
@@ -22,6 +23,19 @@ export interface Prenotazione {
   stato: 'richiesta' | 'confermata'
 }
 
+export interface Bussola {
+  /** Mostrata al posto dell'app: al primo accesso, o riaperta da Movimento. */
+  aperta: boolean
+  /** 0 introduzione, 1 area, 2 tre elementi, 3 sintesi. */
+  passo: 0 | 1 | 2 | 3
+  area: number | null
+  elementi: number[]
+  obiettivo: string
+  completata: boolean
+}
+
+export const bussolaIniziale = (): Bussola => ({ aperta: true, passo: 0, area: null, elementi: [], obiettivo: '', completata: false })
+
 export interface PostoLibero {
   id: string
   etichetta: string
@@ -30,7 +44,7 @@ export interface PostoLibero {
 }
 
 export interface Stato {
-  versione: 4
+  versione: 5
   stile: Stile
   /** Vista mostrata sotto i 1000 px. Sopra, cliente e Daniela sono affiancati. */
   vista: Vista
@@ -57,10 +71,11 @@ export interface Stato {
   spesa: string[]
   presi: string[]
   journal: Record<string, string>
+  bussola: Bussola
 }
 
 export const statoIniziale = (): Stato => ({
-  versione: 4,
+  versione: 5,
   stile: 'a',
   vista: 'cliente',
   sezione: 'oggi',
@@ -81,6 +96,7 @@ export const statoIniziale = (): Stato => ({
   spesa: [],
   presi: [],
   journal: {},
+  bussola: bussolaIniziale(),
 })
 
 export type Azione =
@@ -109,6 +125,13 @@ export type Azione =
   | { tipo: 'spesa'; ricetta: string }
   | { tipo: 'preso'; chiave: string }
   | { tipo: 'journal'; ricetta: string; testo: string }
+  | { tipo: 'bussolaPasso'; passo: Bussola['passo'] }
+  | { tipo: 'bussolaArea'; area: number }
+  | { tipo: 'bussolaElemento'; elemento: number }
+  | { tipo: 'bussolaObiettivo'; testo: string }
+  | { tipo: 'bussolaRicomincia' }
+  | { tipo: 'bussolaApri' }
+  | { tipo: 'bussolaChiudi' }
 
 export function riduci(s: Stato, a: Azione): Stato {
   switch (a.tipo) {
@@ -225,6 +248,35 @@ export function riduci(s: Stato, a: Azione): Stato {
     }
     case 'preso':
       return { ...s, presi: s.presi.includes(a.chiave) ? s.presi.filter((x) => x !== a.chiave) : [...s.presi, a.chiave] }
+    case 'bussolaPasso': {
+      const b = s.bussola
+      // Non si salta avanti: l'area prima degli elementi, esattamente tre elementi prima della sintesi.
+      if (a.passo === 2 && b.area === null) return s
+      if (a.passo === 3 && b.elementi.length !== 3) return s
+      return { ...s, bussola: { ...b, passo: a.passo, completata: b.completata || a.passo === 3 } }
+    }
+    case 'bussolaArea': {
+      if (a.area < 0 || a.area >= AREE.length) return s
+      const b = s.bussola
+      // Cambiare area azzera gli elementi: appartengono all'area precedente.
+      return { ...s, bussola: { ...b, area: a.area, elementi: b.area === a.area ? b.elementi : [], completata: b.area === a.area && b.completata } }
+    }
+    case 'bussolaElemento': {
+      const b = s.bussola
+      if (b.area === null || a.elemento < 0 || a.elemento >= AREE[b.area].elementi.length) return s
+      const dentro = b.elementi.includes(a.elemento)
+      if (!dentro && b.elementi.length >= 3) return s
+      return { ...s, bussola: { ...b, elementi: dentro ? b.elementi.filter((x) => x !== a.elemento) : [...b.elementi, a.elemento] } }
+    }
+    case 'bussolaObiettivo':
+      return { ...s, bussola: { ...s.bussola, obiettivo: a.testo } }
+    case 'bussolaRicomincia':
+      // Ricominciare ritira anche una richiesta di Sessione 0 fatta con la bussola precedente.
+      return { ...s, sessione0: false, bussola: { ...bussolaIniziale(), passo: 1 } }
+    case 'bussolaApri':
+      return { ...s, bussola: { ...s.bussola, aperta: true, passo: s.bussola.completata ? 3 : 0 } }
+    case 'bussolaChiudi':
+      return { ...s, bussola: { ...s.bussola, aperta: false } }
     case 'journal':
       return { ...s, journal: { ...s.journal, [a.ricetta]: a.testo } }
     case 'accetta': {
@@ -264,3 +316,20 @@ export const daPrenotare = (s: Stato) => PERCORSO.lezioni - PERCORSO.fatte - s.p
 
 /** L'ultima sessione a casa fatta oggi, se c'è. */
 export const sessioneDiOggi = (s: Stato) => s.sessioni.findLast((x) => x.giorniFa === 0) ?? null
+
+/** Sintesi della bussola. Daniela la vede solo se la persona chiede la Sessione 0. */
+export function sintesiBussola(s: Stato) {
+  const b = s.bussola
+  if (!b.completata || b.area === null || b.elementi.length !== 3) return null
+  const area = AREE[b.area]
+  return {
+    area: area.nome,
+    titolo: area.titolo,
+    elementi: b.elementi.map((i) => area.elementi[i]),
+    paroleChiave: area.paroleChiave,
+    microPasso: area.microPasso,
+    obiettivo: b.obiettivo.trim(),
+  }
+}
+
+export const bussolaPerDaniela = (s: Stato) => (s.sessione0 ? sintesiBussola(s) : null)

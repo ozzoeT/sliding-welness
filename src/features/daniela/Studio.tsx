@@ -1,6 +1,7 @@
 import { prossimiOrari, PERCORSO } from '../../data/orari'
 import { AGENDA_OGGI, CLIENTE, DA_RISENTIRE } from '../../data/persone'
 import { riepilogoLezione } from '../../state/daniela'
+import { bussolaPerDaniela } from '../../state/stato'
 import { useStore } from '../../state/store'
 import { Grafico } from './Grafico'
 import { Messaggio } from './Messaggio'
@@ -14,6 +15,7 @@ export function Studio() {
   const etichetta = (id: string) => orari.find((o) => o.id === id)?.etichetta ?? id
   const attesa = s.prenotazioni.filter((p) => p.stato === 'richiesta')
   const confermate = s.prenotazioni.filter((p) => p.stato === 'confermata')
+  const bussola = bussolaPerDaniela(s)
 
   return (
     <section className="app studio" aria-label="Vista di Daniela">
@@ -86,10 +88,26 @@ export function Studio() {
                   </li>
                 ))}
                 {s.sessione0 && (
-                  <li>
+                  <li className="con-bussola">
                     <span>
                       <span className="tag">Sessione 0</span> {CLIENTE.nome} vuole parlare del percorso
                     </span>
+                    {bussola && (
+                      <dl className="bussola-daniela" aria-label={`Bussola di ${CLIENTE.nome}`}>
+                        <dt>Area</dt>
+                        <dd>{bussola.area}</dd>
+                        <dt>3 elementi</dt>
+                        <dd>{bussola.elementi.join(' · ')}</dd>
+                        <dt>Micro-passo</dt>
+                        <dd>{bussola.microPasso}</dd>
+                        {bussola.obiettivo && (
+                          <>
+                            <dt>Obiettivo</dt>
+                            <dd>«{bussola.obiettivo}»</dd>
+                          </>
+                        )}
+                      </dl>
+                    )}
                   </li>
                 )}
               </ul>

@@ -8,6 +8,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('./')
   await page.evaluate(() => localStorage.clear())
   await page.reload()
+  await page.getByRole('button', { name: 'Salta per ora' }).click()
   await telefono(page).getByRole('button', { name: 'Movimento' }).click()
 })
 

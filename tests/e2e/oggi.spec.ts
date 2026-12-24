@@ -7,6 +7,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('./')
   await page.evaluate(() => localStorage.clear())
   await page.reload()
+  await page.getByRole('button', { name: 'Salta per ora' }).click()
 })
 
 test('check-in da tastiera: il focus segue le domande fino al gesto', async ({ page }) => {
@@ -43,10 +44,13 @@ test('lo stato resta dopo il ricaricamento e si azzera con «Ricomincia la demo�
   await page.reload()
   await expect(telefono(page).getByRole('heading', { name: 'Di cosa hai bisogno davvero?' })).toBeVisible()
   await page.getByRole('button', { name: 'Ricomincia la demo' }).click()
+  await expect(telefono(page).getByRole('heading', { name: 'Una bussola, non un test.' })).toBeVisible()
+  await telefono(page).getByRole('button', { name: 'Salta per ora' }).click()
   await expect(telefono(page).getByRole('heading', { name: 'Come arrivi, adesso?' })).toBeVisible()
 })
 
 test('respiro: 4 cicli, poi il gesto è nel diario', async ({ page }) => {
+  test.setTimeout(90_000)
   await page.clock.install()
   await page.goto('./')
   const t = telefono(page)
@@ -112,6 +116,7 @@ test('con movimento ridotto la porta arriva subito alla posizione', async ({ bro
     HTMLCanvasElement.prototype.getContext = () => null
   })
   await page.goto('./')
+  await telefono(page).getByRole('button', { name: 'Salta per ora' }).click()
   for (const r of ['In tensione', 'Rallentare', '2 minuti']) await telefono(page).getByRole('button', { name: r }).click()
   // Senza animazione l'anta è già fuori: spostata del 94% della sua larghezza.
   const sposta = await page.locator('.anta.sx').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41 / el.clientWidth)

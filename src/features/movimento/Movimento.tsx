@@ -149,10 +149,25 @@ export function Movimento({ telefono }: { telefono: RefObject<HTMLElement | null
       </div>
       <div className="note">
         <h3>Vuoi cambiare direzione?</h3>
-        <p style={{ margin: '6px 0 10px' }}>La Sessione 0 dura 50 minuti ed è gratuita se completi la bussola.</p>
-        <button className="alt" aria-pressed={s.sessione0} onClick={() => fai({ tipo: 'sessione0' })}>
-          {s.sessione0 ? 'Richiesta inviata. Annulla' : 'Richiedi la Sessione 0'}
-        </button>
+        {s.bussola.completata ? (
+          <>
+            <p style={{ margin: '6px 0 10px' }}>
+              Hai completato la bussola: la Sessione 0 di 50 minuti è gratuita, con 20 € di credito se prosegui.
+            </p>
+            <button className="alt" onClick={() => fai({ tipo: 'bussolaApri' })}>
+              {s.sessione0 ? 'Rivedi la bussola inviata' : 'Rivedi la bussola e chiedi la Sessione 0'}
+            </button>
+          </>
+        ) : (
+          <>
+            <p style={{ margin: '6px 0 10px' }}>
+              La Sessione 0 dura 50 minuti. Completando la bussola è gratuita, con 20 € di credito se prosegui.
+            </p>
+            <button className="alt" onClick={() => fai({ tipo: 'bussolaApri' })}>
+              Fai la bussola
+            </button>
+          </>
+        )}
       </div>
 
       <Player
